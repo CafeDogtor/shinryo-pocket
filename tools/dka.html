@@ -97,7 +97,7 @@ button{font:inherit;font-weight:700;width:100%;min-height:44px;margin-top:16px;b
 <section class="step"><div class="n">3</div><h2>持続インスリンを開始</h2><div class="full">
 <div class="mix" style="margin-top:0"><b>作り方</b><p>ヒューマリンR 50単位（0.5 mL）<br>＋ 生食 49.5 mL</p><p class="big">＝ 50単位 / 50 mL</p><p class="s"><span class="nw">1 mL/h ＝ 1単位/h</span>。濃度が違う施設では、このページのmL/hをそのまま使わない</p></div>
 <div class="in"><label>体重<span><input type="number" id="wt" inputmode="decimal" step="any" min="20" max="250">kg</span></label>
-<p>開始量<br><b class="nw">0.1単位/kg/h</b></p></div>
+<p>開始量<br><b class="nw">0.1単位/kg/h</b><br><span class="s">小数点以下は切り捨て</span></p></div>
 <div class="res" id="ir" role="status"></div>
 </div></section>
 <div class="ar" aria-hidden="true">▼</div>
@@ -152,7 +152,6 @@ button{font:inherit;font-weight:700;width:100%;min-height:44px;margin-top:16px;b
 const $=i=>document.getElementById(i),f=$("f");
 // 数字と単位が改行で分かれないようにする
 const nb=s=>s.replace(/(\d) (?=[a-zA-Z])/g,"$1\u00a0").replace(/(?<=[a-z\d位])\/(?=[a-z\d])/gi,"\u2060/\u2060");
-const r1=x=>Math.round(x*10)/10;
 // 空欄は null、範囲外は NaN
 const val=i=>{const e=$(i);if(e.validity.badInput)return NaN;if(e.value==="")return null;const v=+e.value;return v>=+e.min&&v<=+e.max?v:NaN};
 function put(id,cls,t,...s){
@@ -171,7 +170,7 @@ function show(){
   if(low)put("ir","hi","まだ始めない","K 3.5未満。補充して再検してから");
   else if(bad(w)||bad(k))put("ir","mid","体重とKの値を確認");
   else if(w===null||k===null)put("ir","",k===null?"先にKを入力（ステップ2）":"体重を入力");
-  else put("ir","",`${r1(w*.1)} mL/h で開始`,`${r1(w*.1)}単位/h（50単位/50 mLの場合）`);
+  else put("ir","",`${Math.floor(w/10)} mL/h で開始`,`${Math.floor(w/10)}単位/h（50単位/50 mLの場合）`);
 
   const p2=f.elements.ph.value==="2";$("pl").hidden=p2;
   adjust(p2,val("b0"),val("b1"),val("q"),low?`!K ${k}。インスリンの開始・再開・増量より先にKを補充`:"");
