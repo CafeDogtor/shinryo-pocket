@@ -40,7 +40,7 @@ article summary{font-size:14px;color:var(--vt);font-weight:500}
 <header><h1>抗菌薬 腎機能別投与量</h1>
 <div class="g"><label class="f">年齢（歳）<input id="age" inputmode="numeric" autocomplete="off"></label><label class="f">体重（kg）<input id="wt" inputmode="decimal" autocomplete="off"></label><label class="f">血清Cr（mg/dL）<input id="cr" inputmode="decimal" autocomplete="off"></label></div>
 <fieldset><legend>性別</legend><label class="r"><input type="radio" name="sex" id="sm" value="m"><span>男性</span></label><label class="r"><input type="radio" name="sex" id="sf" value="f"><span>女性</span></label></fieldset>
-<fieldset><legend>透析</legend><label class="r"><input type="radio" name="dia" id="d0" value="" checked><span>なし</span></label><label class="r"><input type="radio" name="dia" id="d1" value="HD"><span>HD</span></label><label class="r"><input type="radio" name="dia" id="d2" value="H"><span>CHDF High</span></label><label class="r"><input type="radio" name="dia" id="d3" value="L"><span>CHDF Low</span></label><label class="r"><input type="radio" name="dia" id="d4" value="P"><span>PD</span></label></fieldset>
+<fieldset><legend>透析</legend><label class="r"><input type="radio" name="dia" id="d0" value="" checked><span>なし</span></label><label class="r"><input type="radio" name="dia" id="d1" value="HD"><span>HD</span></label><label class="r"><input type="radio" name="dia" id="d2" value="H"><span>CHDF High</span></label><label class="r"><input type="radio" name="dia" id="d3" value="L"><span>CHDF Low</span></label><label class="r"><input type="radio" name="dia" id="d4" value="P"><span>PD</span></label></fieldset><p style="font-size:13px;margin:6px 0 0">CHDFの流量　High：<span style="white-space:nowrap">1,500 mL/h以上</span>、Low：<span style="white-space:nowrap">1,500 mL/h未満</span></p>
 <details><summary>eGFR・CCrを直接入力（計算値より優先）</summary><div class="g"><label class="f">eGFR<input id="eg" inputmode="decimal" autocomplete="off"></label><label class="f">CCr（mL/min）<input id="clcr" inputmode="decimal" autocomplete="off"></label></div></details>
 </header>
 <div id="bar"><div id="sum"></div><div class="two"><input id="q" type="search" placeholder="薬剤名・略号で検索" aria-label="薬剤名・略号で検索"><select id="cat" aria-label="分類"></select></div></div>
@@ -48,100 +48,81 @@ article summary{font-size:14px;color:var(--vt);font-weight:500}
 <footer><h2>使う前に</h2><ul>
 <li>成人用。処方の最終判断は、最新の添付文書・各施設のルール・感染症科や薬剤部への確認のうえで行ってください。</li>
 <li>eGFRは日本人の推算式（mL/min/1.73m²）、CCrはCockcroft-Gault式。Crが変動している急性腎障害では、どちらも当てになりません。</li>
-<li>原本が「GFR」とする薬はeGFR、「CCr／CrCl」とする薬はCCrで判定します。小柄・高齢ではeGFRが高めに出やすいため、CCrで区分が変わるときは注意を表示します。</li>
+<li>薬ごとにeGFRかCCrのどちらかで判定し、使った指標を表示します。小柄・高齢ではeGFRが高めに出やすいため、CCrで区分が変わるときは注意を表示します。</li>
 <li>体重換算は入力体重での単純計算です。肥満の補正や製剤単位への丸めはしていません。</li>
-<li>原本の区分にない値は、推測せず「記載なし」として前後の区分を示します。NDは原本の「データなし」です。</li>
-<li>敗血症性ショック時の延長投与の一文は原本にない追記で、抗緑膿菌作用のある主なβラクタム系（PIPC、TAZ/PIPC、CAZ、CFPM、MEPM、DRPM）に付けています。</li>
-<li>入力値は保存も送信もしません。</li></ul>
-<h2>出典</h2><ul><li>静注ほか：Kobe ID 腎機能別投与量一覧 Ver 1.4.2（2021.03.16、神戸大学医学部附属病院 感染症内科）。原本の注意書き：「抗菌薬の投与量の推奨には幅があり、これが絶対的なものではありません。Breakpointの変更などにより推奨量が変更になる場合があります。」</li><li>内服：本サイト作成者による処方案（2026/1/28作成）</li></ul></footer>
+<li>区分にない値は、推測せず「記載なし」として前後の区分を示します。NDは「データなし」です。</li>
+<li>敗血症性ショック時の延長投与の一文は、抗緑膿菌作用のある主なβラクタム系（PIPC、TAZ/PIPC、CAZ、CFPM、MEPM、DRPM）に付けています。</li>
+<li>入力値は保存も送信もしません。</li></ul></footer>
 <script>
 {
-const N='通常量と同じ',X='変更不要',ND='ND',JH='Johns Hopkins';
-// n名称 a略号 i用途 u通常量 b腎機能区分 HD/H/L/P透析 r文献 m備考 k判定指標 o内服案
+const N='通常量と同じ',X='変更不要',ND='ND';
+// n名称 a略号 i用途 u通常量 b腎機能区分 HD/H/L/P透析 k判定指標 o内服案 s腎機能別の区分の代わりに出す一文
 const all=d=>({HD:d,H:d,L:d,P:d});
 const same={b:[['≧50',X],['10-50',X],['<10',X]],...all(X)};
 const D=[
 ['ペニシリン系',
-{n:'ペニシリンG',a:'PCG',i:['①IE／神経梅毒／S. aureus菌血症','②Streptococcus菌血症'],u:['400万単位/4h','200万単位/4h'],b:[['≧50',N],['10-50',['300万単位/4h','150万単位/4h']],['<10',['200万単位/4h','100万単位/4h']]],HD:['200万単位/4h','100万単位/6h'],H:['300万単位/4h','150万単位/6h'],L:['300万単位/4h','150万単位/6h'],P:['200万単位/4h','100万単位/6h'],r:'Johns Hopkins / Nebraska Medical Center',m:'IE、神経梅毒以外の場合は成書参照'},
-{n:'アンピシリン',a:'ABPC',i:['①通常感染症','②IE／中枢神経感染'],u:['2g/6h','2g/4h'],b:[['≧50',N],['10-50','2g/6h'],['<10','2g/8h']],HD:'2g/8h（Post HD）',H:'2g/6h',L:'2g/6h',P:'2g/12h',r:JH,m:'腎機能が悪い時は①②を分けずに多い方で投与。'},
-{n:'アンピシリン/スルバクタム',a:'A/S SBT/ABPC',i:['①通常感染症','②Acinetobacter'],u:['3g/6h','4.5g/6h'],b:[['≧30',N],['15-29',['3g/12h','4.5g/12h']],['<15',['3g/24h','4.5g/24h']]],HD:['3g/24h（Post HD）','4.5g/24h（Post HD）'],H:['3g/6h','4.5g/6h'],L:['3g/8h','4.5g/8h'],P:ND,r:'①Johns Hopkins、HD：Up To Date ②Paper, Original',m:'HD時の投与量はJHは1.5g/12h＋HD後ABPC2g。Up To Dateは1.5-3g/12-24h。'},
-{n:'ピペラシリン',a:'PIPC',ext:1,u:['4g/6h'],b:[['>40',N],['20-40','3g/6h'],['<20','2g/6h']],HD:'3g/8h（Post HD）',H:'3g/6h',L:'3g/6h',P:'3g/8h',r:JH},
-{n:'ピペラシリン/タゾバクタム',a:'P/T TAZ/PIPC',ext:1,u:['4.5g/6h'],b:[['>40',N],['20-40','3.375g/6h'],['<20','2.25g/6h']],HD:'2.25g/8h（Post HD）',H:'2.25g/6h',L:'2.25g/8h',P:'2.25g/8h',r:JH,m:'GFR<40での推奨投与量は幅あり。全て緑膿菌量（多め）で統一。'}],
+{n:'ペニシリンG',a:'PCG',i:['①IE／神経梅毒／S. aureus菌血症','②Streptococcus菌血症'],u:['400万単位/4h','200万単位/4h'],b:[['≧50',N],['10-50',['300万単位/4h','150万単位/4h']],['<10',['200万単位/4h','100万単位/4h']]],HD:['200万単位/4h','100万単位/6h'],H:['300万単位/4h','150万単位/6h'],L:['300万単位/4h','150万単位/6h'],P:['200万単位/4h','100万単位/6h']},
+{n:'アンピシリン',a:'ABPC',i:['①通常感染症','②IE／中枢神経感染'],u:['2g/6h','2g/4h'],b:[['≧50',N],['10-50','2g/6h'],['<10','2g/8h']],HD:'2g/8h（Post HD）',H:'2g/6h',L:'2g/6h',P:'2g/12h'},
+{n:'アンピシリン/スルバクタム',a:'A/S SBT/ABPC',i:['①通常感染症','②Acinetobacter'],u:['3g/6h','4.5g/6h'],b:[['≧30',N],['15-29',['3g/12h','4.5g/12h']],['<15',['3g/24h','4.5g/24h']]],HD:['3g/24h（Post HD）','4.5g/24h（Post HD）'],H:['3g/6h','4.5g/6h'],L:['3g/8h','4.5g/8h'],P:ND},
+{n:'ピペラシリン',a:'PIPC',ext:1,u:['4g/6h'],b:[['>40',N],['20-40','3g/6h'],['<20','2g/6h']],HD:'3g/8h（Post HD）',H:'3g/6h',L:'3g/6h',P:'3g/8h'},
+{n:'ピペラシリン/タゾバクタム',a:'P/T TAZ/PIPC',ext:1,u:['4.5g/6h'],b:[['>40',N],['20-40','3.375g/6h'],['<20','2.25g/6h']],HD:'2.25g/8h（Post HD）',H:'2.25g/6h',L:'2.25g/8h',P:'2.25g/8h'}],
 ['セフェム系',
-{n:'セファゾリン',a:'CEZ',u:['2g/8h'],b:[['>35',N],['11-34','1g/12h'],['<10','1g/24h']],HD:'1g/24h（Post HD）、2g-2g-3gもOK',H:'2g/12h',L:'2g/12h',P:'0.5g/12h',r:JH,m:'週3回透析は2g-2g-2gは出来ればやめておくけど許容はできる。'},
-{n:'セフォチアム',a:'CTM',u:['1g/12h'],b:[['>30','1g/12h'],['5-30','750mg/12h'],['<5','500mg/12h']],HD:'わざわざ使わない。使うなら1g/24h（IDATEN, Kobe）',H:'1g/12h',L:'1g/12h',P:ND,r:'Kucers p297 / Brogard et al 1989',m:'JH, Sanford, Up To Dateに記載なし。Kucersを重要視して1g/12hで。6hのHDで約50%除去。HD量もよくわからない。基本はセフロキシムの投与量で代用。'},
-{n:'フロモキセフ',a:'FMOX',u:['2g/12h'],b:[['≧50',ND],['10-50',ND],['<10',ND]],...all(ND),m:'JH, Sanford, Kucersに投与量記載なし。Up To Dateのみ。腎機能による調整量不明。1-4g/dayを2～4回に分割。'},
-{n:'セフメタゾール',a:'CMZ',u:['2g/8h'],b:[['>80',N],['50-80','2g/12h'],['10-50','2g/24h'],['<10','2g/48h']],HD:'2g/HD',H:'2g/12h（CEZ量）',L:'2g/12h（CEZ量）',P:'2g/48h',r:JH,m:'保険用量4g/day。GFR<80で減らす。HD毎投与OKにする。CHDF時の投与量は不明なので、CEZ量を採用。'},
-{n:'セフトリアキソン',a:'CTRX',i:['①通常感染症','②中枢神経感染症／腸球菌IEのシナジー'],u:['2g/24h','2g/12h'],...same,r:JH},
-{n:'セフォタキシム',a:'CTX',i:['①通常感染症','②中枢神経感染症'],u:['2g/8h','2g/6h'],b:[['≧50',N],['10-50',['2g/12h','2g/8h']],['<10',['2g/24h','2g/12h']]],HD:'2g/24h（Post HD）',H:'2g/12h',L:'2g/12h',P:'2g/24h',r:JH,m:'腎機能が悪い時、通常感染症の推奨容量は幅あり。CNS Doseで統一せずにあえて分けておく。'},
-{n:'セフタジジム',a:'CAZ',ext:1,i:['①通常感染症','②中枢神経感染症／緑膿菌'],u:['1g/8h','2g/8h'],b:[['≧50',N],['30-50',['1g/12h','2g/12h']],['10-29',['1g/24h','2g/24h']],['<10',['0.5g/24h','1g/24h']]],HD:'1gでLoading後、HD毎に1g投与',H:['1g/12h（1.5-2.5L/h）','2g/12h（1.5-2.5L/h）'],L:['1g/24h（1.0L/h）','2g/24h（1.0L/h）'],P:'1gでLoading後、透析2L毎に250mg追加',r:JH,m:'腎機能が悪い時、通常感染症の推奨容量は幅あり。CNS Doseで統一せずにあえて分けておく。'},
-{n:'セフェピム',a:'CFPM',ext:1,i:['①通常','②SDD／髄膜炎'],u:['2g/12h','2g/8h'],b:[['>60',N],['30-60',['1g/12h','1g/8h']],['10-29',['1g/24h','1g/12h']],['<10','1g/24h']],HD:'1g/24h（Post HD）',H:['1g/12h（≧1.5L/h）','2g/12h（≧1.5L/h）'],L:['1g/24h（＜1.5L/h）','2g/24h（＜1.5L/h）'],P:'1-2g/48h',r:JH,m:'腎機能が悪い時、通常感染症の推奨容量は幅あり。CNS Doseで統一せずあえて分けておく。'},
-{n:'セフォゾプラン',a:'CZOP',u:['不明'],b:[['≧50',ND],['10-50',ND],['<10',ND]],...all(ND),m:'JH, Sanford, Up To Date, Kucersに記載なし。CFPMに準じた投与量で。CNS Doseが必要な時はべつの薬剤で。'},
-{n:'セフォペラゾン/スルバクタム',a:'C/S SBT/CPZ',u:['2g/12h'],...same,r:JH}],
+{n:'セファゾリン',a:'CEZ',u:['2g/8h'],b:[['>35',N],['11-34','1g/12h'],['<10','1g/24h']],HD:'1g/24h（Post HD）、2g-2g-3gもOK',H:'2g/12h',L:'2g/12h',P:'0.5g/12h'},
+{n:'セフォチアム',a:'CTM',u:['1g/12h'],b:[['>30','1g/12h'],['5-30','750mg/12h'],['<5','500mg/12h']],HD:'わざわざ使わない。使うなら1g/24h',H:'1g/12h',L:'1g/12h',P:ND},
+{n:'セフメタゾール',a:'CMZ',u:['2g/8h'],b:[['>80',N],['50-80','2g/12h'],['10-50','2g/24h'],['<10','2g/48h']],HD:'2g/HD',H:'2g/12h（CEZ量）',L:'2g/12h（CEZ量）',P:'2g/48h'},
+{n:'セフトリアキソン',a:'CTRX',i:['①通常感染症','②中枢神経感染症／腸球菌IEのシナジー'],u:['2g/24h','2g/12h'],...same},
+{n:'セフォタキシム',a:'CTX',i:['①通常感染症','②中枢神経感染症'],u:['2g/8h','2g/6h'],b:[['≧50',N],['10-50',['2g/12h','2g/8h']],['<10',['2g/24h','2g/12h']]],HD:'2g/24h（Post HD）',H:'2g/12h',L:'2g/12h',P:'2g/24h'},
+{n:'セフタジジム',a:'CAZ',ext:1,i:['①通常感染症','②中枢神経感染症／緑膿菌'],u:['1g/8h','2g/8h'],b:[['≧50',N],['30-50',['1g/12h','2g/12h']],['10-29',['1g/24h','2g/24h']],['<10',['0.5g/24h','1g/24h']]],HD:'1gでLoading後、HD毎に1g投与',H:['1g/12h（1.5-2.5L/h）','2g/12h（1.5-2.5L/h）'],L:['1g/24h（1.0L/h）','2g/24h（1.0L/h）'],P:'1gでLoading後、透析2L毎に250mg追加'},
+{n:'セフェピム',a:'CFPM',ext:1,i:['①通常','②SDD／髄膜炎'],u:['2g/12h','2g/8h'],b:[['>60',N],['30-60',['1g/12h','1g/8h']],['10-29',['1g/24h','1g/12h']],['<10','1g/24h']],HD:'1g/24h（Post HD）',H:['1g/12h（≧1.5L/h）','2g/12h（≧1.5L/h）'],L:['1g/24h（＜1.5L/h）','2g/24h（＜1.5L/h）'],P:'1-2g/48h'},
+{n:'セフォペラゾン/スルバクタム',a:'C/S SBT/CPZ',u:['2g/12h'],...same}],
 ['モノバクタム',
-{n:'アズトレオナム',a:'AZT',i:['①通常','②中枢神経感染症'],u:['2g/8h（肥満なら2g/6h可）','2g/6h'],b:[['≧50',N],['10-50',['2g/12h','CNS Dose記載なし']],['<10',['2g/24h','CNS Dose記載なし']]],HD:'2g/24h（Post HD）',H:ND,L:ND,P:'2gでLoading後、500mg/8h',r:JH}],
+{n:'アズトレオナム',a:'AZT',i:['①通常','②中枢神経感染症'],u:['2g/8h（肥満なら2g/6h可）','2g/6h'],b:[['≧50',N],['10-50',['2g/12h','CNS Dose記載なし']],['<10',['2g/24h','CNS Dose記載なし']]],HD:'2g/24h（Post HD）',H:ND,L:ND,P:'2gでLoading後、500mg/8h'}],
 ['カルバペネム系',
-{n:'メロペネム',a:'MEPM',ext:1,i:['①通常','②中枢神経感染症'],u:['1g/8h','2g/8h'],b:[['≧50',N],['26-50',['1g/12h','1g/8h']],['10-25',['0.5g/12h','1g/12h']],['<10',['0.5g/24h','1g/24h']]],HD:'1g/24h',H:['1g/12h','2g/12h'],L:['1g/12h','2g/12h'],P:'0.5g/24h',r:JH},
-{n:'ドリペネム',a:'DRPM',ext:1,i:['①通常','②中枢神経感染'],u:['0.5g/8h','1g/8h'],b:[['≧50',N],['30-50',['250mg/8h','記載なし']],['10-29',['250mg/12h','記載なし']],['<10',['250mg/24h','250mg/12h']]],HD:['250mg/24h（Post HD）','250mg/12h（Post HD）'],H:'500mg/12h',L:'500mg/12h',P:ND,r:JH,m:'腎機能低下時のCNS Dose不明。'},
-{n:'イミペネム/シラスタチン',a:'IPM/CS',i:['①通常','②中枢神経感染','③対Rapid grower'],u:['1g/6h','1g/6h','原本の表示が途切れており不明'],b:[['>70',N],['41-70','0.5g/6h'],['21-40','0.5g/8h'],['<20','0.5g/12h']],HD:'0.25g/12h',H:'0.5g/8h（Flow rate 2.0L/h）',L:'0.5g/12h（Flow rate <1.5L/h）',P:'0.25g/12h',r:JH}],
+{n:'メロペネム',a:'MEPM',ext:1,i:['①通常','②中枢神経感染症'],u:['1g/8h','2g/8h'],b:[['≧50',N],['26-50',['1g/12h','1g/8h']],['10-25',['0.5g/12h','1g/12h']],['<10',['0.5g/24h','1g/24h']]],HD:'1g/24h',H:['1g/12h','2g/12h'],L:['1g/12h','2g/12h'],P:'0.5g/24h'},
+{n:'ドリペネム',a:'DRPM',ext:1,i:['①通常','②中枢神経感染'],u:['0.5g/8h','1g/8h'],b:[['≧50',N],['30-50',['250mg/8h','記載なし']],['10-29',['250mg/12h','記載なし']],['<10',['250mg/24h','250mg/12h']]],HD:['250mg/24h（Post HD）','250mg/12h（Post HD）'],H:'500mg/12h',L:'500mg/12h',P:ND}],
 ['キノロン系',
-{n:'レボフロキサシン',a:'LVFX',i:['①肺炎以外','②肺炎治療時／必要時'],u:['500mg/24h','750mg/24h'],b:[['≧50',N],['20-49',['500mgでLoading → 250mg/24h','750mgでLoading → 750mg/48h']],['10-19',['500mgでLoading → 250mg/48h','750mgでLoading → 500mg/48h']],['<10',['500mgでLoading → 250mg/48h','750mgでLoading → 500mg/48h']]],HD:['500mgでLoading → 250mg/48h（HDのタイミングは無視）','750mgでLoading → 500mg/48h（HDのタイミングは無視）'],H:['500mgでLoading → 250mg/24h（or 500mg/48h）','750mgでLoading → 500mg/48h'],L:['500mgでLoading → 250mg/24h（or 500mg/48h）','750mgでLoading → 500mg/48h'],P:['500mgでLoading → 250mg/48h','750mgでLoading → 500mg/48h'],r:JH,m:'GFR20-49の時の②の投与方法が少し特殊なので注意。',po:1},
-{n:'シプロフロキサシン',a:'CPFX シプロキサン',i:['Empiric／緑膿菌','緑膿菌以外'],u:['400mg/8h','400mg/12h'],b:[['≧50',N],['5-30','400mg/24h'],['<10','400mg/24h']],HD:'400mg/24h（Post HD）',H:'400mg/12h（Kucers, JH）',L:'400mg/12h（Kucers, JH）',P:'400mg/24h',r:'Johns Hopkins / Up To Date',m:'緑膿菌以外の内服時は500mg×2回でも可。',
+{n:'レボフロキサシン',a:'LVFX',i:['①肺炎以外','②肺炎治療時／必要時'],u:['500mg/24h','750mg/24h'],b:[['≧50',N],['20-49',['500mgでLoading → 250mg/24h','750mgでLoading → 750mg/48h']],['10-19',['500mgでLoading → 250mg/48h','750mgでLoading → 500mg/48h']],['<10',['500mgでLoading → 250mg/48h','750mgでLoading → 500mg/48h']]],HD:['500mgでLoading → 250mg/48h（HDのタイミングは無視）','750mgでLoading → 500mg/48h（HDのタイミングは無視）'],H:['500mgでLoading → 250mg/24h（or 500mg/48h）','750mgでLoading → 500mg/48h'],L:['500mgでLoading → 250mg/24h（or 500mg/48h）','750mgでLoading → 500mg/48h'],P:['500mgでLoading → 250mg/48h','750mgでLoading → 500mg/48h'],po:1},
+{n:'シプロフロキサシン',a:'CPFX シプロキサン',i:['Empiric／緑膿菌','緑膿菌以外'],u:['400mg/8h','400mg/12h'],b:[['≧50',N],['5-30','400mg/24h'],['<10','400mg/24h']],HD:'400mg/24h（Post HD）',H:'400mg/12h',L:'400mg/12h',P:'400mg/24h',
  o:{n:'シプロキサン',i:['緑膿菌','緑膿菌以外'],b:[['>30',['200mg 6錠 分3','200mg 4錠 分2']],['<30','200mg 2錠 分1']],t:'200mg 2錠 分1'}},
-{n:'モキシフロキサシン',a:'MFLX',u:['400mg/24h'],...same,r:JH},
-{n:'パズフロキサシン',a:'PZFX',u:['500mg/12h'],b:[['≧50',N],['10-20','500mg/24h'],['<10','500mg/24h']],HD:'500mg HD毎',H:ND,L:ND,P:ND,r:'添付文書',m:'JH, Up To Date, Kucersに記載なし。'}],
+{n:'モキシフロキサシン',a:'MFLX',u:['400mg/24h'],...same},
+{n:'パズフロキサシン',a:'PZFX',u:['500mg/12h'],b:[['≧50',N],['10-20','500mg/24h'],['<10','500mg/24h']],HD:'500mg HD毎',H:ND,L:ND,P:ND}],
 ['テトラサイクリン系',
-{n:'ミノサイクリン',a:'MINO',u:['100mg/12h'],...same,r:JH,po:1},
-{n:'ドキシサイクリン',a:'DOXY',u:['100mg/12h'],...same,r:JH},
-{n:'チゲサイクリン',a:'TIGE TGC',u:['100mgでLoading → 50mg/12h'],...same,r:JH,m:'透析性なし。CHDFはデータなしだが通常量でOK。'}],
+{n:'ミノサイクリン',a:'MINO',u:['100mg/12h'],...same,po:1},
+{n:'ドキシサイクリン',a:'DOXY',u:['100mg/12h'],...same}],
 ['マクロライド系',
-{n:'クラリスロマイシン',a:'CAM',u:['500mg/12h'],b:[['≧50',N],['10-30','500mg/24h'],['<10','500mg/24h']],HD:'500mg/24h（Post HD）',H:'500mg/24h',L:'500mg/24h',P:'500mg/24h',r:JH},
-{n:'アジスロマイシン',a:'AZM',u:['500mg/24h'],...same,r:JH,m:'腎機能悪化時、HD、CHDF時はデータなしだが、通常量でOK。',po:1},
-{n:'エリスロマイシン',a:'EM',u:['原本で「？」'],...same,r:JH}],
+{n:'クラリスロマイシン',a:'CAM',u:['500mg/12h'],b:[['≧50',N],['10-30','500mg/24h'],['<10','500mg/24h']],HD:'500mg/24h（Post HD）',H:'500mg/24h',L:'500mg/24h',P:'500mg/24h'},
+{n:'アジスロマイシン',a:'AZM',u:['500mg/24h'],...same,po:1}],
 ['アミノグリコシド系',
-{n:'アミカシン①',a:'AMK',k:'c',u:['15mg/kg/24h'],b:[['>80',N],['60-80','15mg/kg/24h'],['40-60','7.5mg/kg/24h'],['30-40','4mg/kg/24h'],['20-30','7.5mg/kg/48h'],['10-20','4mg/kg/48h'],['<10','3mg/kg/72h']],...all(''),r:'Sanford',m:'3回目投与の前後30分に採取。目標Peak：25-35μg/ml、目標Trough：4-8μg/ml'},
-{n:'アミカシン②（1日1回投与法）',a:'AMK',u:['15-20mg/kg/24h（トラフ<4μg/mL）'],b:[['>70',N],['40-69','初回は通常通り → GFR×0.18mg/kg/12h'],['20-39','初回は通常通り → GFR×0.36mg/kg/24h'],['<20','初回は通常通り → 10mg/kgを1回投与し、トラフ<2μg/mLの時に再投与']],HD:'初回は通常通り → 8mg/kgをHD後に投与',H:'',L:'',P:'',r:JH,m:'腎機能が不安定な患者、CCr<60、IE、髄膜炎、Vdが増加した患者（妊婦、腹水、浮腫）では1日1回投与法を用いない。HD時はピーク（投与2時間後）25-35μg/mL、トラフ（次回のHD前）12-16μg/mL。血中濃度測定の結果が返ってくるのに数日かかるのはある程度しょうがない。',w:'腎機能が不安定、CCr<60、IE、髄膜炎、妊婦・腹水・浮腫では1日1回投与法を用いない'},
-{n:'ストレプトマイシン',a:'SM',i:['①TB（IM）','②Enterococcus IE・Synergy（IM）'],u:['15mg/kg/24h（max 1000mg）','7.5mg/kg/12h'],b:[['≧50',N],['10-50',['15mg/kg 週2回','7.5mg/kg 週3回']],['<10','7.5mg/kg 週2回']],HD:['15mg/kg 週3回','7.5mg/kg/4日'],H:['15mg/kg 週3回','不明'],L:['15mg/kg 週3回','不明'],P:'成書参照',r:'Johns Hopkins / KUCERS / Up to Date',m:'トラフ＜10μg/ml。Synergyとしての使用はGM耐性の時、基本的にはないだろう（E. faeciumでGM高度耐性の時くらい？）。',cap:1000},
-{n:'ゲンタマイシン（治療① Conventional）',a:'GM',u:['1.7mg/kg/8h'],b:[['≧50',N],['10-50','1.7mg/kg/12h'],['<10','1.7mg/kg/48h']],HD:'1.5-2mg/kg/HD',H:'3mg/kgでLoading → 2mg/kg/24h',L:'3mg/kgでLoading → 2mg/kg/24h',P:'原本で「なし」',r:'Up To Date',m:'細かすぎるので元文献も参照。'},
-{n:'ゲンタマイシン（治療②／シナジー）',a:'GM',i:['治療','シナジー'],u:['5mg/kg/24h','3mg/kg/24h（分割なら1mg/kg/8h）'],b:[['>70',['5mg/kgでLoading後、通常量','']],['50-69',['5mg/kgでLoading → GFR×0.045mg/kg/12h','']],['40-49',['5mg/kgでLoading → GFR×0.045mg/kg/12h','']],['20-39',['5mg/kgでLoading → GFR×0.09mg/kg/24h','']],['<20',['5mg/kgでLoading → 2-2.5mg/kg×1回','']]],HD:['5mg/kgでLoading → 1.7-2mg/kg/HD','3mg/kgでLoading → 1mg/kg/HD'],H:'5mg/kgでLoading → 2mg/kg/24h',L:'5mg/kgでLoading → 2mg/kg/24h',P:'2-4mg/L of dialysis/24h',r:JH,m:'ピーク：6-10μg/ml、トラフ：＜1-2μg/ml。シナジーは基本的にOnce daily。GFR＜20は血中濃度＜2μg/mlになったら追加投与との記載だが、血中濃度が出るのに4-5日かかる（この先は原本の表示が途切れている）。'},
-{n:'ゲンタマイシン（Synergy）',a:'GM',k:'c',u:['3mg/kg/24h（分割なら1mg/kg/8h）'],b:[['>60','3mg/kg/24h'],['40-59','2mg/kg/24h'],['20-39','1mg/kg/24h'],['<20','1mg/kg load、血中濃度みて追加']],HD:'1mg/kg/48-72h → 1mg/kg/HDとする',H:'1mg/kg/24h',L:'1mg/kg/24h',P:'原本で「なし」',r:'Stanford Hospital 2013より一部改変',m:'Listeriosisで併用の際もこちらの量で。CrClなので注意。CrCl＜20の時のRe-doseの血中濃度指標記載なし。＜1μg/mlで良いか。'},
-{n:'トブラマイシン',a:'TOB',u:['3mg/kgでLoading → 2mg/kg/8h'],b:[['>70',N],['50-69','3mg/kgでLoading → GFR×0.045mg/kg/12h'],['40-49','3mg/kgでLoading → GFR×0.045mg/kg/12h'],['20-39','3mg/kgでLoading → GFR×0.09mg/kg/24h'],['<20','3mg/kgでLoading → 2-2.5mg/kg×1回']],HD:'3mg/kgでLoading → 2mg/kg/HD',H:'3mg/kgでLoading → 2mg/kg/24h',L:'3mg/kgでLoading → 2mg/kg/24h',P:'2-4mg/L of dialysis/24h',r:JH,m:'GFR＜20は血中濃度＜2μg/mlになったら追加投与との記載だが、血中濃度が出るのに4-5日かかる。その間は1日1回？'},
-{n:'カナマイシン',a:'KM',i:['24h毎の投与法','12h毎の投与法'],u:['15mg/kg/24h','7.5mg/kg/12h'],b:[['≧50',N],['10-50',['15mg/kg/48h','7.5mg/kg/24h']],['<10',['15mg/kg 週2回','7.5mg/kg/48h']]],HD:'5mg/kg/HD',H:'5mg/kgでLoading → 4mg/kg/24h',L:'5mg/kgでLoading → 4mg/kg/24h',P:'3.75mg/kg/day',r:JH,m:'CHDF量は幅あり。暫定これで。'}],
+{n:'アミカシン①',a:'AMK',k:'c',u:['15mg/kg/24h'],b:[['>80',N],['60-80','15mg/kg/24h'],['40-60','7.5mg/kg/24h'],['30-40','4mg/kg/24h'],['20-30','7.5mg/kg/48h'],['10-20','4mg/kg/48h'],['<10','3mg/kg/72h']],...all('')},
+{n:'アミカシン②（1日1回投与法）',a:'AMK',u:['15-20mg/kg/24h（トラフ<4μg/mL）'],b:[['>70',N],['40-69','初回は通常通り → GFR×0.18mg/kg/12h'],['20-39','初回は通常通り → GFR×0.36mg/kg/24h'],['<20','初回は通常通り → 10mg/kgを1回投与し、トラフ<2μg/mLの時に再投与']],HD:'初回は通常通り → 8mg/kgをHD後に投与',H:'',L:'',P:'',w:'腎機能が不安定、CCr<60、IE、髄膜炎、妊婦・腹水・浮腫では1日1回投与法を用いない'},
+{n:'トブラマイシン',a:'TOB',u:['3mg/kgでLoading → 2mg/kg/8h'],b:[['>70',N],['50-69','3mg/kgでLoading → GFR×0.045mg/kg/12h'],['40-49','3mg/kgでLoading → GFR×0.045mg/kg/12h'],['20-39','3mg/kgでLoading → GFR×0.09mg/kg/24h'],['<20','3mg/kgでLoading → 2-2.5mg/kg×1回']],HD:'3mg/kgでLoading → 2mg/kg/HD',H:'3mg/kgでLoading → 2mg/kg/24h',L:'3mg/kgでLoading → 2mg/kg/24h',P:'2-4mg/L of dialysis/24h'}],
 ['抗MRSA薬',
-{n:'バンコマイシン',a:'VCM',u:['15mg/kg/12h'],b:[['>60','15mg/kg/12h'],['30-59','15mg/kg/24h'],['15-29','15mg/kg/48h'],['<10','15mg/kg投与。血中濃度＜15μg/mlで再投与']],HD:'15mg/kg/HD',H:'15mg/kg/24h',L:'15mg/kg/24h',P:'15mg/kg 週2回',r:JH,m:'TDM室、夜間休日は薬剤部当直で初期量設計。トラフ目標15-20。',w:'トラフ目標15-20は2021年の原本の記載。現在の主流はAUCに基づくTDMなので、薬剤部と設計を'},
-{n:'テイコプラニン',a:'TEIC',u:['12mg/kg/12h×3回 → 12mg/kg/24h'],b:[['≧50',N],['10-50','6mg/kg/24h'],['<10','4mg/kg/24h']],HD:'4mg/kg/24h',H:ND,L:ND,P:'4mg/kg/day',r:JH,m:'TDM室、夜間休日は薬剤部当直で初期量設計。トラフ目標20以上（大体20-25）'},
-{n:'ダプトマイシン',a:'DAP',i:['①通常','②IE／Enterococcus'],u:['6mg/kg/24h','10mg/kg/24h'],b:[['≧50',N],['<30',['通常量/48h = 6mg/kg/48h','通常量/48h = 10mg/kg/48h']]],HD:'通常量/48h（HD無視）、HD毎',H:'通常量/24h（Flow＞30ml/kg/h）',L:'通常量/48h（Flow＜30ml/kg/h）',P:'通常量/48h',r:JH,m:'各ガイドラインも参照。IEに投与するとき：JH, ESC 10mg/kg/24h＋βラクタム、AHA 8-10mg/kg/24h、VREなどなら10-12mg/kg/24h。EnterococcusはM100-S29参照。'},
-{n:'リネゾリド',a:'LZD',u:['600mg/12h'],...same,r:JH,po:1}],
+{n:'バンコマイシン',a:'VCM',i:['初回ローディング'],u:['25-30mg/kg'],s:'2回目以降は薬剤部と投与設計を相談'},
+{n:'テイコプラニン',a:'TEIC',u:['12mg/kg/12h×3回 → 12mg/kg/24h'],b:[['≧50',N],['10-50','6mg/kg/24h'],['<10','4mg/kg/24h']],HD:'4mg/kg/24h',H:ND,L:ND,P:'4mg/kg/day'},
+{n:'ダプトマイシン',a:'DAP',i:['①通常','②IE／Enterococcus'],u:['6mg/kg/24h','10mg/kg/24h'],b:[['≧50',N],['<30',['通常量/48h = 6mg/kg/48h','通常量/48h = 10mg/kg/48h']]],HD:'通常量/48h（HD無視）、HD毎',H:'通常量/24h',L:'通常量/48h',P:'通常量/48h'},
+{n:'リネゾリド',a:'LZD',u:['600mg/12h'],...same,po:1}],
 ['サルファ剤',
-{n:'ST合剤',a:'ST バクタ',i:['①PCP／Steno治療','②PCP予防','③Bacteremia','④骨髄炎','⑤下部尿路感染症／軟部組織感染症'],u:['5mg/kg/8h','1T/24h','2.5mg/kg/6h（青木）','2T/8h（体重小さければ2T/12hでも。要相談）','2T/12h'],b:[['≧50',N],['<30',['5mg/kg/8hで1日 → 2.5mg/kg/8h','1T/24h','50% dose','50% dose','50% dose'],'10-29'],['<10',['2.5mg/kg/8h','推奨しない','推奨しない','推奨しない','推奨しない']]],HD:['2.5mg/kg/8h','1T/24h','50% dose（Original）','50% dose（Original）','50% dose（Original）'],H:['5mg/kg/8h','1T/24h','通常量（Original）','通常量（Original）','通常量（Original）'],L:['5mg/kg/8h','1T/24h','通常量（Original）','通常量（Original）','通常量（Original）'],P:['5mg/kg/24h','2T/48h（1T/24hでもいい？）','','',''],r:'Johns Hopkins / 青木先生マニュアル / IDSAガイドライン',m:'mg/kgはトリメトプリム（TMP）量と解釈（原本に明記なし）。骨髄炎はシュロスバーグ2T/12h、IDSA Vertebral osteomyelitis guideline 2-4T/12h、IDSA MRSA guideline 4mg/kg/12h（RFP併用）。現状2T/8hで考えることが多いので基本それで。CHDF時は通常量で。',
+{n:'ST合剤',a:'ST バクタ',w:'mg/kgはトリメトプリム（TMP）量',i:['①PCP／Steno治療','②PCP予防','③Bacteremia','④骨髄炎','⑤下部尿路感染症／軟部組織感染症'],u:['5mg/kg/8h','1T/24h','2.5mg/kg/6h','2T/8h（体重小さければ2T/12hでも。要相談）','2T/12h'],b:[['≧50',N],['<30',['5mg/kg/8hで1日 → 2.5mg/kg/8h','1T/24h','50% dose','50% dose','50% dose'],'10-29'],['<10',['2.5mg/kg/8h','推奨しない','推奨しない','推奨しない','推奨しない']]],HD:['2.5mg/kg/8h','1T/24h','50% dose','50% dose','50% dose'],H:['5mg/kg/8h','1T/24h','通常量','通常量','通常量'],L:['5mg/kg/8h','1T/24h','通常量','通常量','通常量'],P:['5mg/kg/24h','2T/48h（1T/24hでもいい？）','','',''],
  o:{n:'バクタ（PcP・ノカルジア以外）',b:[['>50','4錠 分2'],['10-50','2錠 分2'],['<10','推奨しない']],t:'',w:'減量を始める腎機能が資料間で違います：一覧表はGFR＜30、内服案は50以下'}}],
 ['その他',
-{n:'クリンダマイシン',a:'CLDM ダラシン',u:['600mg/8h（菌血症・嫌気性菌カバー・Toxin抑制）'],...same,r:JH,m:'各疾患による。',o:{n:'ダラシン',b:[['≧0','150mg 6錠 分3']],t:'150mg 6錠 分3',all:1}},
-{n:'メトロニダゾール',a:'MTNZ MNZ',i:['①通常、CDI','②Amebiasis','③Giardiasis'],u:['500mg/8h','750mg/8h','250mg/8h'],...same,r:JH,m:'JHは静注は500mg/6h推奨だが、内服と量が変わると面倒なので無視。',po:1},
-{n:'コリスチン',a:'CL',u:['5mg/kgでLoading → 2.5mg/kg/12h'],b:[['≧50',N],['20-50','5mg/kgでLoading → 1.25-1.9mg/kg/12h'],['5-20','5mg/kgでLoading → 2.5mg/kg/24h'],['<10','5mg/kgでLoading → 1.5mg/kg/24h']],HD:'5mg/kgでLoading → 1.5mg/kg/24h（Post HD）',H:'5mg/kgでLoading → 2.5mg/kg/12h（Flow＞1L/h）',L:'5mg/kgでLoading → 2.5mg/kg/12h（Flow＞1L/h）',P:'5mg/kgでLoading → 1.5mg/kg/24h',r:JH,m:'GFR5-50はJHは1日量記載だったので、表示方法を他の薬剤と統一。CHDFの流量による調整は、<1L/hでも重症なら2.5mg/kg/12hでOKと記載あるので、そちらで統一する。'},
-{n:'ペンタミジン',a:'Pentamidine',u:['4mg/kg/24h'],b:[['≧50',N],['10-50',N],['<10',N]],HD:N,H:ND,L:ND,P:ND,r:JH,m:'2時間以上かけて投与。JHはeGFR<10の時のみ48時間毎。Kucersは腎機能による投与量変更は不要と記載。CHDFも含めて全部統一。'},
-{n:'ホスホマイシン',a:'FOM',i:['①内服（膀胱炎）','②点滴（菌血症）'],u:['1g/8h 2日間','4g/6hか8g/12hか（以降、原本の表示が途切れている）'],b:[['≧50',N],['10-50','通常量の50%へ減量'],['<10','通常量の50%へ減量']],HD:X,H:X,L:X,P:ND,r:'Johns Hopkins / KUCERS p935- / J Infect Chemother 2011;17:80-86',m:'内服：海外文献は3g単回投与だが製剤が違う。点滴：日本の保険用量が4g/dayまで。'}],
-['抗結核薬',
-{n:'イソニアジド',a:'INH',u:['5mg/kg/24h（max 300mg）'],b:[['≧50',N],['10-50',X],['<10','150mg/24h']],HD:'5mg/kg/day（HD日はHD後）',H:N,L:N,P:'5mg/kg/day（post dialysis exchange）',r:'Johns Hopkins / KUCERS p1549-',m:'CHDFは原本の用量欄ではNDだが、備考に従い通常量で表示。CHDF Doseの記載なし。KUCERSには腎機能による投与量変更は不要で血中濃度を測れという意見もあるよう。通常量にする。',cap:300},
-{n:'リファンピシン',a:'RFP',u:['10mg/kg/24h（max 600mg）'],...same,r:JH,cap:600},
-{n:'エサンブトール',a:'EB',u:['10-15mg/kg/24h（max 1000mg）切のいいところで'],b:[['≧50',N],['<30','20-25mg/kgを週3回（K）']],HD:'20-25mg/kg/HD',H:'20-25mg/kgを週3回（Up To Date、GFR＜30）',L:'20-25mg/kgを週3回（Up To Date、GFR＜30）',P:'20-25mg/kg/48h',r:'Johns Hopkins / KUCERS p1570-',m:'GFR<10はGFR<30で全部20-25mg/kgを週3回に統一（JHは20-25mg/kg/48h）。',cap:1000},
-{n:'ピラジナミド',a:'PZA',u:['25mg/kg（max 1500mg）'],b:[['≧50',N],['10-50',N],['<10','25mg/kgを週3回（K）']],HD:'25mg/kg/HD',H:ND,L:ND,P:ND,r:'Johns Hopkins / KUCERS p1581-',m:'CHDF Doseの記載なし。',cap:1500}],
+{n:'クリンダマイシン',a:'CLDM ダラシン',u:['600mg/8h（菌血症・嫌気性菌カバー・Toxin抑制）'],...same,o:{n:'ダラシン',b:[['≧0','150mg 6錠 分3']],t:'150mg 6錠 分3',all:1}},
+{n:'メトロニダゾール',a:'MTNZ MNZ',i:['①通常、CDI','②Amebiasis','③Giardiasis'],u:['500mg/8h','750mg/8h','250mg/8h'],...same,po:1},
+{n:'コリスチン',a:'CL',u:['5mg/kgでLoading → 2.5mg/kg/12h'],b:[['≧50',N],['20-50','5mg/kgでLoading → 1.25-1.9mg/kg/12h'],['5-20','5mg/kgでLoading → 2.5mg/kg/24h'],['<10','5mg/kgでLoading → 1.5mg/kg/24h']],HD:'5mg/kgでLoading → 1.5mg/kg/24h（Post HD）',H:'5mg/kgでLoading → 2.5mg/kg/12h（Flow＞1L/h）',L:'5mg/kgでLoading → 2.5mg/kg/12h（Flow＞1L/h）',P:'5mg/kgでLoading → 1.5mg/kg/24h'}],
 ['抗真菌薬',
-{n:'リポソーマル・アムフォテリシンB',a:'L-AMB',u:['各疾患による'],...same,r:JH},
-{n:'フルコナゾール',a:'FLCZ',i:['①Candidemia（ほかは各疾患による）'],u:['800mgでLoading → 400mg/24h'],b:[['≧50',N],['10-50','通常量の50%へ減量'],['<10','通常量の50%へ減量']],HD:'通常量をHD毎、もしくは50%量を24時間毎',H:N,L:N,P:'50%量/24h',r:JH,m:'CHDFは400-800mg/24hの記載。通常量と同じにする。',po:1},
-{n:'ボリコナゾール',a:'VRCZ',i:['①侵襲性アスペルギルス症（静注）','②Candidemia（静注）','経口'],u:['6mg/kg/12hで2回 → 4mg/kg/12h','6mg/kg/12hで2回 → 3mg/kg/12h','体重＜40kg 100mg/12h、体重＞40kg 200mg/12h'],b:[['≧50',N],['10-50',['静注は勧めない','静注は勧めない',N]],['<10',['静注は勧めない','静注は勧めない',N]]],HD:['静注は勧めない。どうしても使う場合は通常量をHD毎','静注は勧めない。どうしても使う場合は通常量をHD毎','通常量をHD毎'],H:X,L:X,P:['静注は勧めない','静注は勧めない',N],r:JH,m:'肝代謝だが、静注にはCyclodextrinが含まれており、腎障害のリスクがあるのでGFR<50では使用しない。'},
-{n:'イトラコナゾール',a:'ITCZ',u:['各疾患による'],b:[['≧50',N],['10-50',N],['<10',N]],HD:'',H:ND,L:ND,P:'',r:'Johns Hopkins / KUCERS p1824',m:'KUCERSにはGFR<30では静注は推奨しない記載あり。肝代謝で投与量調整は不要だが、静注にはCyclodextrinが含まれる。JHはHDおよびPDは100mg/12-24h。CHDF量不明。'},
-{n:'ミカファンギン',a:'MCFG',u:['100mg/24h'],...same,r:JH,m:'重症時150mg/dayでも良いが、基本的に100mg/dayで。食道カンジダは150mg/day'},
-{n:'カスポファンギン',a:'CPFG',u:['70mgでLoading → 50mg/24h'],...same,r:JH},
-{n:'フルシトシン',a:'5-FC',k:'c',u:['25mg/kg/6h（with L-AMB）'],b:[['≧50',N],['20-40','25mg/kg/12h'],['10-19','25mg/kg/24h'],['<10','25mg/kg/48h']],HD:'25mg/kg/24h（Post HD）',H:'25mg/kg/12h（Flow＞1.5L/h）',L:'25mg/kg/24h（Flow＜1.5L/h）',P:'1g/24h',r:JH}],
+{n:'リポソーマル・アムフォテリシンB',a:'L-AMB',u:['各疾患による'],...same},
+{n:'フルコナゾール',a:'FLCZ',i:['①Candidemia（ほかは各疾患による）'],u:['800mgでLoading → 400mg/24h'],b:[['≧50',N],['10-50','通常量の50%へ減量'],['<10','通常量の50%へ減量']],HD:'通常量をHD毎、もしくは50%量を24時間毎',H:N,L:N,P:'50%量/24h',po:1},
+{n:'ボリコナゾール',a:'VRCZ',i:['①侵襲性アスペルギルス症（静注）','②Candidemia（静注）','経口'],u:['6mg/kg/12hで2回 → 4mg/kg/12h','6mg/kg/12hで2回 → 3mg/kg/12h','体重＜40kg 100mg/12h、体重＞40kg 200mg/12h'],b:[['≧50',N],['10-50',['静注は勧めない','静注は勧めない',N]],['<10',['静注は勧めない','静注は勧めない',N]]],HD:['静注は勧めない。どうしても使う場合は通常量をHD毎','静注は勧めない。どうしても使う場合は通常量をHD毎','通常量をHD毎'],H:X,L:X,P:['静注は勧めない','静注は勧めない',N]},
+{n:'イトラコナゾール',a:'ITCZ',u:['各疾患による'],b:[['≧50',N],['10-50',N],['<10',N]],HD:'',H:ND,L:ND,P:''},
+{n:'ミカファンギン',a:'MCFG',u:['100mg/24h'],...same},
+{n:'カスポファンギン',a:'CPFG',u:['70mgでLoading → 50mg/24h'],...same},
+{n:'フルシトシン',a:'5-FC',k:'c',u:['25mg/kg/6h（with L-AMB）'],b:[['≧50',N],['20-40','25mg/kg/12h'],['10-19','25mg/kg/24h'],['<10','25mg/kg/48h']],HD:'25mg/kg/24h（Post HD）',H:'25mg/kg/12h（Flow＞1.5L/h）',L:'25mg/kg/24h（Flow＜1.5L/h）',P:'1g/24h'}],
 ['抗ウイルス薬',
-{n:'アシクロビル',a:'ACV',u:['5-10mg/kg/8h（各疾患による）'],b:[['≧50',N],['25-50','5-10mg/kg/12h（通常量/12h）'],['10-24','5-10mg/kg/24h（通常量/24h）'],['<10','2.5-5mg/kg/24h（通常量の50%/24h）']],HD:'2.5-5mg/kg/24h（通常量の50%/24h、Post HD）',H:'5-10mg/kg/24h（通常量/24h）',L:'5-10mg/kg/24h（通常量/24h）',P:'2.5-5mg/kg/24h（通常量の50%/24h）',r:JH},
-{n:'バラシクロビル',a:'VACV',k:'c',u:['各疾患による'],b:[['≧50',N],['30-49','1g/12h'],['10-19','1g/24h'],['<10','500mg/24h']],HD:'500mg/24h（Post HD）',H:'500mg/24h',L:'500mg/24h',P:'500mg/24h',r:JH},
-{n:'ガンシクロビル',a:'GCV',i:['CMV（消化管、肺）Induction','CMV（消化管、肺）Maintenance'],u:['5mg/kg/12h','5mg/kg/24h'],b:[['>80',N],['50-69',['2.5mg/kg/12h','2.5mg/kg/24h']],['25-49',['2.5mg/kg/24h','1.25mg/kg/24h']],['10-25',['1.25mg/kg/24h','0.625mg/kg/24h']],['<10',['1.25mg/kg 週3回','0.625mg/kg 週3回']]],HD:['1.25mg/kg 週3回','0.625mg/kg 週3回'],H:['2.5mg/kg/24h','2.5mg/kg/48h'],L:['2.5mg/kg/24h','2.5mg/kg/48h'],P:['1.25mg/kg 週3回','0.625mg/kg 週3回'],r:JH,m:'各疾患による。HDの時のMaintenance量の記載なし。0.625mg/kg週3回で良いことにする。'},
-{n:'バルガンシクロビル',a:'VGCV',i:['CMV（消化管、眼内炎）Induction','CMV（消化管、眼内炎）Maintenance'],u:['900mg/12h','900mg/24h'],b:[['>60',N],['40-59',['450mg/12h','450mg/24h']],['25-39',['450mg/24h','450mg/48h']],['10-24',['450mg/48h','450mg 週2回']],['<10',['基本的に推奨しない。点滴か 200mg 週3回','基本的に推奨しない。点滴か 100mg 週3回']]],HD:['基本的に推奨しない。点滴か 200mg 週3回','基本的に推奨しない。点滴か 100mg 週3回'],H:ND,L:ND,P:ND,r:JH,m:'HDやCHDFでは基本使わない。'},
-{n:'ホスカルネット',a:'FOS PFA',k:'c',i:['Induction','Maintenance'],u:['90mg/kg/12h','90mg/kg/24h'],b:[['>80',N],['>20','細かいのでJH参照','20-80'],['<20','禁忌']],HD:'60mg/kg/HD（JH）',H:['20-30mg/kg/8h（Abx Essentials）','65-80mg/kg/48h（Abx Essentials）'],L:['20-30mg/kg/8h（Abx Essentials）','65-80mg/kg/48h（Abx Essentials）'],P:'原本で「？」',r:JH,m:'HD時はJHの方が使いやすそうなのでそちらを採用（KUCERSの量は原本で取消線）。「CrCl＜20：禁忌」は原本では10未満の欄に記載。'},
-{n:'ペラミビル',a:'Peramivir',u:['600mg/24h 通常単回'],b:[['≧50',N],['30-49','200mg/24h 通常単回'],['10-29','100mg/24h 通常単回'],['<10','100mg/24h 通常単回']],HD:'100mg/HD',H:'通常量と同じ（Original）',L:'通常量と同じ（Original）',P:ND,r:'Johns Hopkins / KUCERS',m:'CHDF時の投与量は不明。どうしても使うなら通常量で。'},
-{n:'オセルタミビル',a:'Oseltamivir',i:['①治療','②予防'],u:['75mg/12h','75mg/24h'],b:[['>60',N],['30-60',['75mg/24h','30mg/24h']],['10-30',['30mg/24h、または75mg単回投与（添付文書）','30mg/48h、または75mg単回投与（添付文書）']],['<10',['30mg/24h、または75mg単回投与（添付文書）','なし、または75mg単回投与（添付文書）']]],HD:['30mg/HD、または75mg単回投与（添付文書）','30mg HD2回に1回、または75mg単回投与（添付文書）'],H:'75mg/12h',L:'75mg/12h',P:ND,r:'Johns Hopkins / KUCERS / 添付文書',m:'日本に30mg製剤なし。CHDFの時はq12-24hなので12h採用。腎機能低下時は基本的に添付文書量（75mg単回投与）。'}],
+{n:'アシクロビル',a:'ACV',u:['5-10mg/kg/8h（各疾患による）'],b:[['≧50',N],['25-50','5-10mg/kg/12h（通常量/12h）'],['10-24','5-10mg/kg/24h（通常量/24h）'],['<10','2.5-5mg/kg/24h（通常量の50%/24h）']],HD:'2.5-5mg/kg/24h（通常量の50%/24h、Post HD）',H:'5-10mg/kg/24h（通常量/24h）',L:'5-10mg/kg/24h（通常量/24h）',P:'2.5-5mg/kg/24h（通常量の50%/24h）'},
+{n:'バラシクロビル',a:'VACV',k:'c',u:['各疾患による'],b:[['≧50',N],['30-49','1g/12h'],['10-19','1g/24h'],['<10','500mg/24h']],HD:'500mg/24h（Post HD）',H:'500mg/24h',L:'500mg/24h',P:'500mg/24h'},
+{n:'ガンシクロビル',a:'GCV',i:['CMV（消化管、肺）Induction','CMV（消化管、肺）Maintenance'],u:['5mg/kg/12h','5mg/kg/24h'],b:[['>80',N],['50-69',['2.5mg/kg/12h','2.5mg/kg/24h']],['25-49',['2.5mg/kg/24h','1.25mg/kg/24h']],['10-25',['1.25mg/kg/24h','0.625mg/kg/24h']],['<10',['1.25mg/kg 週3回','0.625mg/kg 週3回']]],HD:['1.25mg/kg 週3回','0.625mg/kg 週3回'],H:['2.5mg/kg/24h','2.5mg/kg/48h'],L:['2.5mg/kg/24h','2.5mg/kg/48h'],P:['1.25mg/kg 週3回','0.625mg/kg 週3回']},
+{n:'バルガンシクロビル',a:'VGCV',i:['CMV（消化管、眼内炎）Induction','CMV（消化管、眼内炎）Maintenance'],u:['900mg/12h','900mg/24h'],b:[['>60',N],['40-59',['450mg/12h','450mg/24h']],['25-39',['450mg/24h','450mg/48h']],['10-24',['450mg/48h','450mg 週2回']],['<10',['基本的に推奨しない。点滴か 200mg 週3回','基本的に推奨しない。点滴か 100mg 週3回']]],HD:['基本的に推奨しない。点滴か 200mg 週3回','基本的に推奨しない。点滴か 100mg 週3回'],H:ND,L:ND,P:ND},
+{n:'ペラミビル',a:'Peramivir',u:['600mg/24h 通常単回'],b:[['≧50',N],['30-49','200mg/24h 通常単回'],['10-29','100mg/24h 通常単回'],['<10','100mg/24h 通常単回']],HD:'100mg/HD',H:'通常量と同じ',L:'通常量と同じ',P:ND},
+{n:'オセルタミビル',a:'Oseltamivir',i:['①治療','②予防'],u:['75mg/12h','75mg/24h'],b:[['>60',N],['30-60',['75mg/24h','30mg/24h']],['10-30',['30mg/24h、または75mg単回投与','30mg/48h、または75mg単回投与']],['<10',['30mg/24h、または75mg単回投与','なし、または75mg単回投与']]],HD:['30mg/HD、または75mg単回投与','30mg HD2回に1回、または75mg単回投与'],H:'75mg/12h',L:'75mg/12h',P:ND}],
 ['内服のみ（処方案）',
 {n:'ケフレックス',a:'CEX セファレキシン',o:{n:'ケフレックス',b:[['>30','250mg 8錠 分4'],['10-30','250mg 6錠 分3'],['<10','250mg 4錠 分2']],t:'250mg 4錠 分2'}},
 {n:'アモキシシリン',a:'AMPC サワシリン',o:{n:'アモキシシリン',k:'c',b:[['>30','250mg 6錠 分3'],['10-30','250mg 4錠 分2'],['<10','250mg 2錠 分1']],t:'250mg 2錠 分1'}},
@@ -165,8 +146,8 @@ function calc(s,P){ if(!P.w||!/mg\/kg/.test(s))return'';
  const mx=s.match(/max (\d+)mg/),c=x=>mx?Math.min(x,+mx[1]):x;let fail=0;
  const t=s.replace(/（max \d+mg）/,'').replace(/GFR×([\d.]+)mg\/kg/g,(_,k)=>P.e?rd(P.e*k*P.w)+'mg':(fail=1,'')).replace(/([\d.]+)(?:-([\d.]+))?mg\/kg/g,(_,a,b)=>rd(c(a*P.w))+(b&&c(b*P.w)!=c(a*P.w)?'-'+rd(c(b*P.w)):'')+'mg');
  return fail?'':t.replace(/^通常量\/48h = /,'')+(mx&&Math.max(...[...s.matchAll(/([\d.]+)mg\/kg/g)].map(m=>m[1]*P.w))>+mx[1]?'（上限で計算）':'')}
-function rows(d,v,P){const one=(s,l,n)=>{if(s===N||s===X)s=d.u[n];s=s||'原本に記載なし';const c=calc(s,P),over=d.cap&&!/max/.test(s)&&[...s.matchAll(/([\d.]+)mg\/kg/g)].some(m=>m[1]*P.w>d.cap);
-  return`<div class="d">${l?`<i>${esc(l)}</i>`:''}<strong>${esc(s)}</strong>${c?`<em>${P.w}kg：${esc(c)}</em>`:''}${over?`<em style="color:var(--p)">原本の通常量上限 ${d.cap}mg を超えています</em>`:''}</div>`};
+function rows(d,v,P){const one=(s,l,n)=>{if(s===N||s===X)s=d.u[n];s=s||'記載なし';const c=calc(s,P),over=d.cap&&!/max/.test(s)&&[...s.matchAll(/([\d.]+)mg\/kg/g)].some(m=>m[1]*P.w>d.cap);
+  return`<div class="d">${l?`<i>${esc(l)}</i>`:''}<strong>${esc(s)}</strong>${c?`<em>${P.w}kg：${esc(c)}</em>`:''}${over?`<em style="color:var(--p)">通常量の上限 ${d.cap}mg を超えています</em>`:''}</div>`};
  const I=d.i||[''];if(Array.isArray(v)||v===N||v===X)return I.map((l,n)=>one(Array.isArray(v)?v[n]:v,l,n)).join('');
  return one(v,I.length>1&&v&&v!==ND?'用途による区別なし':'',0)}
 function block(d,P,po){ const k=d.k=='c',nm=k?'CCr':'eGFR',v=k?P.c:P.e;
@@ -175,9 +156,9 @@ function block(d,P,po){ const k=d.k=='c',nm=k?'CCr':'eGFR',v=k?P.c:P.e;
  if(v==null)return (P.e!=null||P.c!=null)?`<p class="w">この薬は${nm}で判定します。${nm}を入力してください</p>`:po?'<p class="b">腎機能を入力すると用量が出ます</p>':'<p class="b">通常用量（腎機能 未入力）</p>'+rows(d,N,P);
  let h=find(d.b,v),s='';
  if(h.length){s=h.map(x=>`<p class="b">${nm} ${v.toFixed(1)} → 区分 ${esc(x[0])}${x[1]===N?'（通常量と同じ）':x[1]===X?'（変更不要）':''}</p>`+rows(d,x[1],P)).join('');
-  if(h.length>1)s+='<p class="w">境界の値で、原本の複数の区分に当てはまります</p>'}
+  if(h.length>1)s+='<p class="w">境界の値で、複数の区分に当てはまります</p>'}
  else{const S=d.b.map(x=>[x,lowKey(x[2]||x[0])]).sort((a,b)=>a[1]-b[1]),up=S.find(x=>x[1]>=v),hi=x=>+(x[2]||x[0]).match(/\d+$/)[0],dn=S.filter(x=>x[1]<v).sort((a,b)=>hi(a[0])-hi(b[0])).pop();
-  s=`<p class="w">${nm} ${v.toFixed(1)} に当たる区分は原本に記載がありません。前後の区分を示します</p>`+[up,dn].filter(Boolean).map(([x])=>`<p class="b">区分 ${esc(x[0])}</p>`+rows(d,x[1],P)).join('')}
+  s=`<p class="w">${nm} ${v.toFixed(1)} に当たる区分は記載がありません。前後の区分を示します</p>`+[up,dn].filter(Boolean).map(([x])=>`<p class="b">区分 ${esc(x[0])}</p>`+rows(d,x[1],P)).join('')}
  const ov=k?P.e:P.c,f=x=>find(d.b,x).map(y=>y[0]).join();
  if(ov!=null&&f(ov)!==f(v)&&new Set(d.b.map(x=>JSON.stringify(x[1]))).size>1)s+=`<p class="w">${k?'eGFR':'CCr'} ${ov.toFixed(1)} で見ると別の区分（${esc(f(ov)||'記載なし')}）になります</p>`;
  return s}
@@ -200,7 +181,7 @@ function draw(){
  const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ぁ-ん]/g,x=>String.fromCharCode(x.charCodeAt(0)+96)).replace(/[\s・/]/g,'');
  const q=norm($('q').value),cat=$('cat').value;
  const L=D.filter(d=>(!q||norm(d.n+d.a+(d.o?.n||'')).includes(q))&&(!cat||(cat=='po'?d.o:d.c==cat)));
- $('list').innerHTML=L.map(d=>{const id=d.n;return`<article><h2>${esc(d.n)}<small>${esc(d.a)}</small></h2>${d.b?block(d,P):''}${d.ext?'<p class="n">敗血症性ショックの場合は3-4時間の延長投与も検討（初回は通常の速度で投与）</p>':''}${d.w?`<p class="w">${esc(d.w)}</p>`:''}${d.o?(d.b?`<h3>内服：${esc(d.o.n)}</h3>`:'')+block(d.o,P,1)+(d.o.w?`<p class="w">${esc(d.o.w)}</p>`:''):''}${d.po?'<p class="b">内服：内服案の原則「記載の無い非βラクタムは静注と同量処方」</p>':''}<details data-i="${esc(id)}"${open.has(id)?' open':''}><summary>全区分と備考</summary>${d.b?tbl(d):''}${d.o?`<h3>内服案</h3>`+tbl(d.o,1):''}${d.m||d.r?`<div class="n">${d.m?esc(d.m)+'<br>':''}${d.r?'文献：'+esc(d.r):''}</div>`:''}</details></article>`}).join('')||'<p id="none">該当する薬剤がありません。検索語か分類を変えてください。</p>';
+ $('list').innerHTML=L.map(d=>{const id=d.n;return`<article><h2>${esc(d.n)}<small>${esc(d.a)}</small></h2>${d.s?rows(d,d.u,P)+`<p style="margin:8px 0 0;font-weight:700">${esc(d.s)}</p>`:''}${d.b?block(d,P):''}${d.ext?'<p class="n">敗血症性ショックの場合は3-4時間の延長投与も検討（初回は通常の速度で投与）</p>':''}${d.w?`<p class="w">${esc(d.w)}</p>`:''}${d.o?(d.b?`<h3>内服：${esc(d.o.n)}</h3>`:'')+block(d.o,P,1)+(d.o.w?`<p class="w">${esc(d.o.w)}</p>`:''):''}${d.po?'<p class="b">内服：内服案の原則「記載の無い非βラクタムは静注と同量処方」</p>':''}${d.b||d.o?`<details data-i="${esc(id)}"${open.has(id)?' open':''}><summary>全区分</summary>${d.b?tbl(d):''}${d.o?`<h3>内服案</h3>`+tbl(d.o,1):''}</details>`:''}</article>`}).join('')||'<p id="none">該当する薬剤がありません。検索語か分類を変えてください。</p>';
 }
 $('cat').innerHTML='<option value="">すべての分類</option><option value="po">内服案あり</option>'+[...new Set(D.map(d=>d.c))].map(c=>`<option>${c}</option>`).join('');
 $('list').addEventListener('toggle',e=>{const i=e.target.dataset.i;if(i)open[e.target.open?'add':'delete'](i)},true);
