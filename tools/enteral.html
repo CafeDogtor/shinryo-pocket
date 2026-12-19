@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>経腸栄養サポートツール</title>
+<style>
+  :root{
+    --paper:#f4f8f6;
+    --paper-raised:#ffffff;
+    --line:#dbe1de;
+    --line-strong:#aab5b0;
+    --ink:#1a1a1a;
+    --ink-soft:#505654;
+    --navy:#2b665d;
+    --navy-soft:#2b665d;
+    --accent:#2b665d;
+    --accent-tint:#e3f2ed;
+    --amber:#a86a1d;
+    --amber-tint:#f7ecd9;
+    --good:#2b665d;
+    --danger:#a3352b;
+    --danger-tint:#fbeae8;
+    --masthead-bg:var(--navy);
+    --masthead-fg:#ffffff;
+    --shadow:0 4px 18px rgba(21,42,77,.07);
+    --font-jp:"筑紫Aオールド丸ゴシック","TsukuAOldMaruGo","Hiragino Maru Gothic ProN","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono","SFMono-Regular",Menlo,Consolas,"IBM Plex Mono",monospace;
+    --radius:14px;
+  }
+  *{ box-sizing:border-box; }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; scroll-behavior:auto !important; animation:none !important; }
+  }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-jp);
+    line-height:1.7;
+    padding-bottom:64px;
+  }
+  .num{
+    font-family:var(--font-mono);
+    color:var(--accent);
+    font-weight:700;
+    margin-right:8px;
+    font-size:.95em;
+  }
+  header.masthead{
+    background:var(--masthead-bg);
+    color:var(--masthead-fg);
+    padding:36px 20px 30px;
+  }
+  header.masthead .inner{
+    max-width:760px;
+    margin:0 auto;
+  }
+  header.masthead .eyebrow{
+    font-size:.78rem;
+    font-weight:700;
+    letter-spacing:.1em;
+    opacity:.7;
+    margin-bottom:14px;
+  }
+  header.masthead .accent-rule{
+    width:44px;
+    height:3px;
+    border-radius:2px;
+    background:var(--accent);
+    margin-bottom:18px;
+  }
+  header.masthead h1{
+    margin:0 0 10px;
+    font-size:1.7rem;
+    font-weight:700;
+    text-wrap:balance;
+    letter-spacing:.01em;
+  }
+  header.masthead p{
+    margin:0;
+    font-size:.88rem;
+    max-width:52ch;
+    opacity:.85;
+  }
+  .container{
+    max-width:760px;
+    margin:0 auto;
+    padding:22px 16px 0;
+  }
+  .disclaimer{
+    background:var(--amber-tint);
+    border:1px solid var(--amber);
+    border-left:4px solid var(--amber);
+    border-radius:0 10px 10px 0;
+    padding:13px 16px;
+    font-size:.82rem;
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  .alert-note{
+    background:#ffffff;
+    border:1px solid #a3352b;
+    border-left:4px solid #a3352b;
+    border-radius:0 10px 10px 0;
+    padding:13px 16px;
+    font-size:.86rem;
+    font-weight:700;
+    color:#a3352b;
+    margin-bottom:22px;
+  }
+  .alert-note div + div{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed rgba(163,53,43,.3);
+  }
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 22px 24px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    font-size:1.02rem;
+    margin:0 0 16px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--line-strong);
+    font-weight:700;
+    display:flex;
+    align-items:baseline;
+  }
+  .card h2 .sub{
+    font-size:.78rem;
+    font-weight:400;
+    color:var(--ink-soft);
+    margin-left:10px;
+  }
+  .lead{
+    font-size:.85rem;
+    color:var(--ink-soft);
+    margin:-8px 0 16px;
+  }
+  .field-row{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .field{ flex:1 1 150px; }
+  .field label{
+    display:block;
+    font-size:.76rem;
+    letter-spacing:.04em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input[type=number]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line-strong);
+    border-radius:9px;
+    font-size:1.05rem;
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .field input[type=number]:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  .checkbox-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .checkbox-item{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    background:var(--accent-tint);
+    border:1px solid transparent;
+    padding:10px 14px;
+    border-radius:9px;
+    flex:1 1 180px;
+    cursor:pointer;
+  }
+  .checkbox-item:has(input:focus-visible){
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  .checkbox-item input{
+    width:17px;height:17px;
+    accent-color:var(--accent);
+  }
+  .checkbox-item span{ font-size:.92rem; }
+  button.primary{
+    width:100%;
+    padding:13px;
+    font-size:.95rem;
+    font-weight:700;
+    letter-spacing:.03em;
+    color:var(--masthead-fg);
+    background:var(--masthead-bg);
+    border:none;
+    border-radius:9px;
+    cursor:pointer;
+    transition:filter .15s;
+  }
+  button.primary:hover{ filter:brightness(1.2); }
+  button.primary:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  .error{
+    color:var(--danger);
+    font-size:.83rem;
+    margin:-6px 0 12px;
+    display:none;
+  }
+  #results{ display:none; }
+  .summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .summary-item{
+    background:var(--paper-raised);
+    padding:13px 15px;
+  }
+  .summary-item .label{
+    font-size:.72rem;
+    color:var(--ink-soft);
+    letter-spacing:.03em;
+    margin-bottom:4px;
+  }
+  .summary-item .value{
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    font-size:1.2rem;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .summary-item .value small{
+    font-family:var(--font-jp);
+    font-size:.68rem;
+    font-weight:400;
+    color:var(--ink-soft);
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:.88rem;
+    margin-top:4px;
+  }
+  th,td{
+    padding:9px 10px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums;
+  }
+  td{ font-family:var(--font-mono); }
+  th{
+    font-family:var(--font-jp);
+    background:transparent;
+    color:var(--ink-soft);
+    font-weight:600;
+    font-size:.74rem;
+    letter-spacing:.03em;
+    border-bottom:1px solid var(--line-strong);
+  }
+  tr.reached td{ color:var(--good); font-weight:700; }
+  .rate-bar-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    justify-content:center;
+  }
+  .rate-bar{
+    width:64px;
+    height:5px;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .rate-bar i{
+    display:block;
+    height:100%;
+    background:var(--accent);
+  }
+  tr.reached .rate-bar i{ background:var(--good); }
+  tr.hold-row td{ background:var(--paper); }
+  tr.hold-row .day-main{ color:var(--ink-soft); font-family:var(--font-jp); }
+  tr.hold-row .day-extra{ color:#a3352b; }
+  .day-cell{ text-align:left; }
+  .day-main{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    font-size:.92rem;
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+  }
+  .day-extra{
+    font-size:.78rem;
+    font-family:var(--font-jp);
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+  .chart-surface{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:0 0 2px;
+    overflow-x:auto;
+  }
+  .chart-surface table{ margin-top:0; }
+  .chart-surface th{ background:var(--paper); }
+  .formula-list{ list-style:none; padding:0; margin:0 0 14px; }
+  .formula-list li{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+    padding:13px 15px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin-bottom:8px;
+    background:var(--paper);
+  }
+  .formula-list li .fname{ font-weight:700; font-size:.92rem; }
+  .formula-list li .fdetail{
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    font-size:.82rem;
+    color:var(--ink-soft);
+    text-align:right;
+    line-height:1.5;
+  }
+  .note{
+    font-size:.82rem;
+    color:var(--ink-soft);
+    background:var(--paper);
+    border-left:3px solid var(--accent);
+    padding:10px 12px;
+    border-radius:0 8px 8px 0;
+    margin-top:10px;
+  }
+  .note.total{
+    font-family:var(--font-mono);
+    font-variant-numeric:tabular-nums;
+    color:var(--ink);
+    background:var(--accent-tint);
+    border-left-color:var(--navy);
+    font-size:.86rem;
+  }
+  details{
+    margin-top:18px;
+    font-size:.82rem;
+    color:var(--ink-soft);
+  }
+  details summary{
+    cursor:pointer;
+    color:var(--accent);
+    font-weight:700;
+  }
+  details .assumption-list{ margin:12px 0 0; padding-left:20px; }
+  details .assumption-list li{ margin-bottom:7px; }
+  footer{
+    text-align:center;
+    font-size:.76rem;
+    letter-spacing:.03em;
+    color:var(--ink-soft);
+    margin-top:14px;
+  }
+  body{background:#fff}
+  header.masthead{background:#b9ded4;color:var(--ink);padding:22px 20px}
+  header.masthead .eyebrow,header.masthead p{opacity:1}
+  .accent-rule{display:none}
+  .disclaimer{background:#fdf3c4;border:0;border-radius:10px}
+  .alert-note{border:2px solid #b3150f;border-radius:10px;color:#b3150f}
+  .card{border:2px solid #1a1a1a;box-shadow:none}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="inner">
+    <div class="eyebrow">医療従事者向け・参考ツール</div>
+    <div class="accent-rule"></div>
+    <h1>経腸栄養サポートツール</h1>
+    <p>身長・体重・合併症の有無から、目標カロリー／タンパクと投与プランの目安を計算します。</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="disclaimer">
+    本ツールは、医療従事者が経腸栄養を始める時の目安を示す参考ツールです。算出結果は必ず担当医の臨床判断で確認のうえ、指示を確定してください。製剤は計算のための一例です。採用製剤や規格が異なる施設では、組成を確認し、そのまま当てはめないでください。個々の病態（腎機能・電解質異常・消化管機能など）は考慮していません。
+  </div>
+
+  <div class="alert-note">
+    <div>カテコラミンが漸減できており、ショックを離脱してから開始すること。</div>
+    <div>下痢や消化管不耐がある場合は、管理栄養士や栄養サポートチーム（NST）に相談してください。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">①</span>患者情報の入力</h2>
+    <div class="field-row">
+      <div class="field">
+        <label for="height">身長 (cm)</label>
+        <input type="number" id="height" placeholder="160" min="1" step="0.1">
+      </div>
+      <div class="field">
+        <label for="weight">体重 (kg)</label>
+        <input type="number" id="weight" placeholder="55" min="1" step="0.1">
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <label class="checkbox-item">
+        <input type="checkbox" id="diabetes">
+        <span>糖尿病あり</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" id="malnutrition">
+        <span>栄養障害あり</span>
+      </label>
+    </div>
+
+    <div class="error" id="errorMsg">身長・体重は正の数値で入力してください。</div>
+    <button class="primary" id="calcBtn">計算する</button>
+  </div>
+
+  <div id="results">
+
+    <div class="card">
+      <h2><span class="num">②</span>目標値サマリー</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="label">標準体重</div>
+          <div class="value" id="outIBW">-</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">BMI</div>
+          <div class="value" id="outBMI">-</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">タンパク計算用体重</div>
+          <div class="value" id="outProteinWeight">-</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">目標カロリー</div>
+          <div class="value" id="outKcal">-</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">目標タンパク</div>
+          <div class="value" id="outProtein">-</div>
+        </div>
+      </div>
+      <div class="note" id="ibwNote" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">③</span>製剤構成の一例</h2>
+      <ul class="formula-list" id="formulaList"></ul>
+      <div class="note total" id="totalCheckNote"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">④</span>投与スケジュール（Day別）</h2>
+      <p class="lead">カテコラミン漸減・ショック離脱を確認のうえ、ベース製剤はDay2に10mL/hから開始し5mL/h刻みでDay7にフルフィーディングへ到達。ブイ・クレスCP、ミルクプロテインともにDay3から少量ずつ加え、Day8で全量になります。</p>
+      <div class="chart-surface">
+        <table id="continuousTable">
+          <thead><tr><th>Day</th><th>投与内容</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="note" id="scheduleNote" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">⑤</span>間欠投与への切替オプション</h2>
+      <p class="lead">持続投与で目標速度（Full feeding）に到達した後、状態に応じて間欠投与へ切替可能です。</p>
+      <table>
+        <thead><tr><th>回数</th><th>1回投与量</th><th>投与時間の目安</th></tr></thead>
+        <tbody id="intermittentBody"></tbody>
+      </table>
+      <div class="note" id="vcresIntermittentNote" style="display:none;"></div>
+    </div>
+
+    <details>
+      <summary>計算の前提を確認する</summary>
+      <ul class="assumption-list">
+        <li>標準体重 = 身長(m)² × 22</li>
+        <li>目標カロリー = 標準体重 × 25 kcal/day</li>
+        <li>タンパク計算用体重：BMI ≥ 30 の場合は調整体重（標準体重 +（実体重−標準体重）× 0.25）、BMI &lt; 30 は実体重をそのまま使用</li>
+        <li>目標タンパク = タンパク計算用体重 × 1.3 g/day</li>
+        <li>ベース製剤：糖尿病なし→アイソカルサポート（1.5kcal/mL, 蛋白5.7g/100mL）／糖尿病あり→グルセルナ（1.0kcal/mL, 蛋白4.2g/100mL）</li>
+        <li>栄養障害ありの場合、ブイ・クレスCP 1パック（125mL, 80kcal, 蛋白12g）を1日1回固定で上乗せし、残りのカロリーをベース製剤で充足</li>
+        <li>ベース製剤＋ブイ・クレスの蛋白量が目標タンパクに満たない場合、不足分をミルクプロテインP-10（1包 10g蛋白, 50.8kcal）で補填（端数は1包単位で切り上げ）</li>
+        <li>Day1は栄養投与を中止し、ショックを離脱してカテコラミンが漸減できていることを確認する。Day2以降も未離脱の場合は、離脱するまで開始を延期する</li>
+        <li>持続投与の速度は輸液ポンプの設定に合わせ5mL/h刻みで丸める。Day2に10mL/h（目標速度がそれ未満の場合は目標速度）から開始し、過栄養を避けるためDay7で目標速度に到達するよう按分して増量</li>
+        <li>ブイ・クレスCPはDay3から1日1回125mLの投与を開始</li>
+        <li>ミルクプロテインは目標総量に対しDay3から少量ずつ追加し、Day8で全量に到達するよう按分（Day X の包数 = min(総量, ceil(総量×(X-2)/6))、X≧3）</li>
+        <li>間欠投与の1回量は、ベース製剤の1日投与量÷3を100mL刻みに切り下げた値（実運用上、目標量よりやや少なくなる場合があります）</li>
+      </ul>
+    </details>
+
+  </div>
+
+  <footer>医療従事者向けの参考ツールです。医学的判断を代替しません。</footer>
+
+</div>
+
+<script>
+(function(){
+  const PRODUCTS = {
+    isocal:   { name:'アイソカルサポート', kcalPerMl:1.5,  proteinPerMl:5.7/100 },
+    glucerna: { name:'グルセルナ',       kcalPerMl:1.0,  proteinPerMl:4.2/100 }
+  };
+  const VCRES = { name:'ブイ・クレスCP', volume:125, kcal:80, protein:12 };
+  const MILK  = { name:'ミルクプロテインP-10', kcalPerPack:50.8, proteinPerPack:10 };
+
+  const $ = id => document.getElementById(id);
+
+  function round(v, digits){
+    const m = Math.pow(10, digits);
+    return Math.round(v * m) / m;
+  }
+
+  function fmt(v, digits){
+    return round(v, digits).toLocaleString('ja-JP', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function roundTo5(v){
+    return Math.round(v / 5) * 5;
+  }
+
+  function buildContinuousSchedule(rawTargetRate){
+    // 輸液ポンプの設定は5mL/h刻みのため、目標速度・各日の速度とも5の倍数に丸める
+    const targetRate = Math.max(5, roundTo5(rawTargetRate));
+    const totalDays = 6; // 過栄養を避けるため、体格によらずDay5-7を目安にフルフィーディングへ到達させる
+    const steps = [];
+    for (let day = 1; day < totalDays; day++){
+      let rate = roundTo5((targetRate * day) / totalDays);
+      if (day === 1) rate = Math.max(rate, 10);
+      rate = Math.min(rate, targetRate);
+      steps.push({ day, rate });
+    }
+    for (let i = 1; i < steps.length; i++){
+      if (steps[i].rate <= steps[i-1].rate){
+        steps[i].rate = Math.min(targetRate, steps[i-1].rate + 5);
+      }
+    }
+    while (steps.length && steps[steps.length-1].rate >= targetRate){
+      steps.pop();
+    }
+    steps.push({ day: totalDays, rate: targetRate });
+    steps.forEach((s, i) => { s.day = i + 1; });
+    return { steps, targetRate };
+  }
+
+  function milkPacksForDay(day, totalPacks){
+    // ミルクプロテインはDay2から少量ずつ追加し、Day7で全量に到達させる
+    if (totalPacks <= 0) return 0;
+    if (day < 2) return 0;
+    if (day >= 7) return totalPacks;
+    return Math.min(totalPacks, Math.ceil(totalPacks * (day - 1) / 6));
+  }
+
+  function calculate(){
+    const heightCm = parseFloat($('height').value);
+    const weightKg = parseFloat($('weight').value);
+    const diabetes = $('diabetes').checked;
+    const malnutrition = $('malnutrition').checked;
+
+    if (!(heightCm > 0) || !(weightKg > 0)){
+      $('errorMsg').style.display = 'block';
+      $('results').style.display = 'none';
+      return;
+    }
+    $('errorMsg').style.display = 'none';
+
+    const heightM = heightCm / 100;
+    const ibw = Math.pow(heightM, 2) * 22;
+    const bmi = weightKg / Math.pow(heightM, 2);
+    const isObese = bmi >= 30;
+    const proteinWeight = isObese ? ibw + (weightKg - ibw) * 0.25 : weightKg;
+
+    const targetKcal = ibw * 25;
+    const targetProtein = proteinWeight * 1.3;
+
+    const base = diabetes ? PRODUCTS.glucerna : PRODUCTS.isocal;
+
+    const useVcres = malnutrition;
+    const vcresKcal = useVcres ? VCRES.kcal : 0;
+    const vcresProtein = useVcres ? VCRES.protein : 0;
+
+    const remainingKcal = Math.max(targetKcal - vcresKcal, 0);
+    const rawBaseVolume = remainingKcal / base.kcalPerMl;
+    const { steps: continuousSteps, targetRate } = buildContinuousSchedule(rawBaseVolume / 24);
+    const baseVolume = targetRate * 24; // 5mL/h刻みに丸めた実運用上の実投与量
+    const baseProtein = baseVolume * base.proteinPerMl;
+    const baseKcal = baseVolume * base.kcalPerMl;
+
+    const proteinFromFormula = baseProtein + vcresProtein;
+    const proteinShort = targetProtein - proteinFromFormula;
+    const milkPacks = proteinShort > 0 ? Math.ceil(proteinShort / MILK.proteinPerPack) : 0;
+    const milkProtein = milkPacks * MILK.proteinPerPack;
+    const milkKcal = milkPacks * MILK.kcalPerPack;
+
+    const totalKcal = baseKcal + vcresKcal + milkKcal;
+    const totalProtein = baseProtein + vcresProtein + milkProtein;
+
+    // --- summary ---
+    $('outIBW').innerHTML = fmt(ibw,1) + ' <small>kg</small>';
+    $('outBMI').textContent = fmt(bmi,1);
+    $('outProteinWeight').innerHTML = fmt(proteinWeight,1) + ' <small>kg' + (isObese ? '・補正' : '') + '</small>';
+    $('outKcal').innerHTML = fmt(targetKcal,0) + ' <small>kcal/day</small>';
+    $('outProtein').innerHTML = fmt(targetProtein,1) + ' <small>g/day</small>';
+
+    const ibwNote = $('ibwNote');
+    if (isObese){
+      ibwNote.style.display = 'block';
+      ibwNote.textContent = 'BMI ' + fmt(bmi,1) + ' (≥30) のため、タンパク目標は補正体重（標準体重+(実体重-標準体重)×0.25）を使用しています。';
+    } else {
+      ibwNote.style.display = 'none';
+    }
+
+    // --- formula list ---
+    const list = $('formulaList');
+    list.innerHTML = '';
+    const addItem = (name, detailLines) => {
+      const li = document.createElement('li');
+      const nameEl = document.createElement('div');
+      nameEl.className = 'fname';
+      nameEl.textContent = name;
+      const detailEl = document.createElement('div');
+      detailEl.className = 'fdetail';
+      detailEl.innerHTML = detailLines.join('<br>');
+      li.appendChild(nameEl);
+      li.appendChild(detailEl);
+      list.appendChild(li);
+    };
+    addItem(base.name + '（ベース）', [
+      fmt(baseVolume,0) + ' mL/day',
+      fmt(baseKcal,0) + ' kcal ・ 蛋白 ' + fmt(baseProtein,1) + ' g'
+    ]);
+    if (useVcres){
+      addItem(VCRES.name + '（栄養障害への上乗せ・1日1回固定）', [
+        VCRES.volume + ' mL/day (1パック)',
+        VCRES.kcal + ' kcal ・ 蛋白 ' + VCRES.protein + ' g'
+      ]);
+    }
+    if (milkPacks > 0){
+      addItem(MILK.name + '（タンパク不足分を補填）', [
+        milkPacks + ' 包/day',
+        fmt(milkKcal,1) + ' kcal ・ 蛋白 ' + fmt(milkProtein,1) + ' g'
+      ]);
+    }
+
+    $('totalCheckNote').innerHTML =
+      '合計 約 ' + fmt(totalKcal,0) + ' kcal/day（目標 ' + fmt(targetKcal,0) + ' kcal）　/　' +
+      '蛋白 約 ' + fmt(totalProtein,1) + ' g/day（目標 ' + fmt(targetProtein,1) + ' g）';
+
+    // --- combined day-by-day schedule (base rate + V-cres + milk protein) ---
+    // カテコラミン漸減・ショック離脱の確認にあてるため、投与開始をDay2からとする
+    const DAY_OFFSET = 1;
+    const finalDay = milkPacks > 0 ? Math.max(6, 7) : 6;
+    const tbody = document.querySelector('#continuousTable tbody');
+    tbody.innerHTML = '';
+
+    const holdRow = document.createElement('tr');
+    holdRow.className = 'hold-row';
+    holdRow.innerHTML =
+      '<td>Day 1</td>' +
+      '<td class="day-cell">' +
+        '<div class="day-main">栄養中止</div>' +
+        '<div class="day-extra">ショックを離脱しカテコラミンが漸減できていることを確認できてから開始（Day2以降も未離脱の場合は離脱するまで開始を延期）</div>' +
+      '</td>' +
+      '<td></td>';
+    tbody.appendChild(holdRow);
+
+    for (let day = 1; day <= finalDay; day++){
+      const step = continuousSteps[Math.min(day, continuousSteps.length) - 1];
+      const rate = day <= continuousSteps.length ? step.rate : targetRate;
+      const pct = Math.min(100, (rate / targetRate) * 100);
+      const vcresActive = useVcres && day >= 2;
+      const milkToday = milkPacksForDay(day, milkPacks);
+
+      const extras = [];
+      if (milkToday > 0) extras.push('ミルクプロテイン ' + milkToday + '包');
+      if (vcresActive) extras.push('ブイ・クレスCP 1パック');
+
+      const isFinal = day === finalDay;
+      const tr = document.createElement('tr');
+      if (isFinal) tr.className = 'reached';
+      tr.innerHTML =
+        '<td>Day ' + (day + DAY_OFFSET) + '</td>' +
+        '<td class="day-cell">' +
+          '<div class="day-main"><span class="rate-bar"><i style="width:' + pct.toFixed(0) + '%"></i></span>' +
+            base.name + ' ' + fmt(rate,0) + ' mL/h</div>' +
+          (extras.length ? '<div class="day-extra">＋ ' + extras.join(' ＋ ') + '</div>' : '') +
+        '</td>' +
+        '<td>' + (isFinal ? '維持量到達' : '') + '</td>';
+      tbody.appendChild(tr);
+    }
+
+    const scheduleNotes = [];
+    if (useVcres) scheduleNotes.push(VCRES.name + 'は1日1回、125mLを約2時間かけて投与します（持続投与のラインとは別に投与）。');
+    if (milkPacks > 0) scheduleNotes.push(MILK.name + 'は製品の表示と各施設の手順に従い溶解し、経管より投与してください。');
+    const scheduleNoteEl = $('scheduleNote');
+    if (scheduleNotes.length){
+      scheduleNoteEl.style.display = 'block';
+      scheduleNoteEl.innerHTML = scheduleNotes.join('<br>');
+    } else {
+      scheduleNoteEl.style.display = 'none';
+    }
+
+    // --- intermittent option ---
+    // シリンジ/カテーテルチップでの実運用に合わせ100mL刻みに切り下げる（多少の不足は許容）
+    const perDose = Math.max(100, Math.floor((baseVolume / 3) / 100) * 100);
+    const interBody = $('intermittentBody');
+    interBody.innerHTML = '';
+    for (let i=1;i<=3;i++){
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + i + '回目</td>' +
+        '<td>' + perDose.toLocaleString('ja-JP') + ' mL</td>' +
+        '<td>約2時間</td>';
+      interBody.appendChild(tr);
+    }
+
+    const interNotes = [];
+    if (useVcres) interNotes.push(VCRES.name + '（125mL）は間欠投与へ切替後も、上記3回とは別に1日1回・約2時間かけて投与を継続してください。');
+    if (milkPacks > 0) interNotes.push(MILK.name + '（1日 ' + milkPacks + ' 包）も間欠投与へ切替後、継続して経管より投与してください。');
+    const vcresInterNote = $('vcresIntermittentNote');
+    if (interNotes.length){
+      vcresInterNote.style.display = 'block';
+      vcresInterNote.innerHTML = interNotes.join('<br>');
+    } else {
+      vcresInterNote.style.display = 'none';
+    }
+
+    $('results').style.display = 'block';
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('results').scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block:'start' });
+  }
+
+  $('calcBtn').addEventListener('click', calculate);
+})();
+</script>
+</body>
+</html>

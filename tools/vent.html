@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人工呼吸器 初期設定ナビ</title>
+<meta name="claude:search" content="人工呼吸器（A/C VCモード）の初期設定と30分後の血液ガスに基づく再調整を提案する臨床支援ツール。身長と性別から予測体重と一回換気量を計算し、Lower PEEP/FiO2テーブルに沿ってPEEP・FiO2・呼吸回数の次の一手を示し、その後はSpO2に応じたFiO2・PEEPの調整を提案する。人工呼吸器の設定計算機、ベンチレーター早見表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Roboto+Flex:opsz,wght@8..144,500;8..144,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#1a1a1a;--sub:#505654;
+--teal:#2b665d;--tealbg:#e3f2ed;--line:#cdd5d1;
+--panel:#f4f8f6;--warn:#b3150f;--warnbg:#fdecea;--ok:#1b8a5a;--chg:#fbe384}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.num{font-family:"Roboto Flex","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:#b9ded4;color:var(--ink);padding-block:22px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 20px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+.f{margin-bottom:16px}
+input,select{font:inherit;font-size:17px;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid #2b665d;outline-offset:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{min-height:46px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn{min-height:46px;padding:10px 18px;border:0;border-radius:8px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.pbw{background:var(--panel);border-radius:10px;padding:14px 16px;margin-top:4px}
+.pbw b{font-size:28px}
+.pbw small{display:block;color:var(--sub);font-size:13px}
+/* ventilator display */
+.vent{background:#0b1b22;color:#e9f6fb;border-radius:18px;padding:18px;box-shadow:0 18px 40px -20px #0b1b2299;border:6px solid #2b3a41}
+.vtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.mode{background:#1f7ea6;color:#fff;font-weight:700;padding:4px 12px;border-radius:6px}
+.vtop span{color:#8fb3c1;font-size:14px}
+.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.k{background:#12303c;border-radius:12px;padding:12px 14px;border:1px solid #1f4a5a}
+.k .n{font-size:14px;color:#9fd3e6}
+.k .v{font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1.05;color:#fff}
+.k .u{font-size:15px;color:#9fd3e6;margin-left:4px;font-weight:500}
+.k .h{font-size:13px;color:#b8cfd8;margin-top:4px;line-height:1.45}
+.k.wide{grid-column:1/-1}
+.vent .foot{margin-top:12px;font-size:13px;color:#9db8c3;line-height:1.5}
+/* table */
+.tbl{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:12px 10px;text-align:center;border-left:1px solid var(--line);font-size:17px}
+th:first-child,td:first-child{text-align:left;border-left:0;white-space:nowrap}
+thead th{background:var(--teal);color:#fff}
+tbody td{background:var(--bg);font-weight:700}
+.dim{opacity:.38;font-weight:400}
+th.cur,td.cur{box-shadow:inset 0 0 0 3px #f2b705}
+.tblv{display:none;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.tblv table{min-width:0}
+.tblv th,.tblv td{text-align:center;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.tblv tr.cur td{box-shadow:inset 0 0 0 3px #f2b705}
+@media(max-width:600px){.tbl{display:none}.tblv{display:block}}
+#vtr span{display:inline-block;white-space:nowrap;margin-right:10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--sub);font-size:14px;margin-top:10px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.st{padding:6px 10px;border-radius:8px;background:var(--tealbg);font-size:14px}
+.st.on{background:#f2b705;color:#1d1600;font-weight:700}
+.st.icu{background:var(--warnbg);color:var(--warn);font-weight:700}
+/* re-eval */
+.alt{background:var(--panel)}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.ev{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;font-size:17px;margin-bottom:10px;padding:0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.g .f{margin:0}
+.g label{font-size:14px}
+.opt{font-weight:400;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.out{background:var(--bg);border-radius:12px;border:1px solid var(--line);padding:18px}
+.empty{color:var(--sub)}
+.alert{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px 14px;font-weight:700;margin-bottom:14px}
+.alert ul{margin:6px 0 0;padding-left:1.2em;font-weight:400;color:var(--ink)}
+.cmp{width:100%;min-width:0;margin-bottom:14px}
+.cmp td,.cmp th{border-left:0;border-bottom:1px solid var(--line);padding:10px 6px;text-align:left;font-size:16px}
+.cmp th{background:transparent;color:var(--sub);font-weight:400;font-size:14px}
+.cmp td.new{font-size:20px}
+.cmp tr.chg td.new{background:var(--chg)}
+.why{margin:0;padding-left:1.2em}
+.why li{margin-bottom:8px}
+.pf{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;color:var(--sub);font-size:15px}
+.pf b{color:var(--ink);font-size:20px}
+.hist{margin-top:18px}
+.hist ol{padding-left:1.4em;margin:6px 0 0;font-size:14px;color:var(--sub)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.notes h3{margin:0 0 6px;font-size:18px}
+.notes ul{margin:0;padding-left:1.2em}
+.notes li{margin-bottom:6px}
+.red h3{color:var(--warn)}
+footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.out{transition:box-shadow .2s}}
+.vent{background:#fff;color:var(--ink);border:2px solid #1a1a1a;box-shadow:none}
+.vtop .mode{background:var(--teal);color:#fff}.vtop span:not(.mode){color:var(--sub)}
+.k{background:#e3f2ed;border:0}.k .n{color:var(--teal);font-weight:700}.k .v{color:var(--ink)}.k .u,.k .h,.vent .foot{color:#404644}
+header p{opacity:1}.dim{opacity:.62}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>人工呼吸器 初期設定ナビ</h1>
+<p>A/C（VC）モードで統一した初期設定と、30分後の血液ガスによる再調整の目安</p>
+</div></header>
+
+<section class="band"><div class="wrap hero">
+<div>
+<h2>1. 身長と性別を入力</h2>
+<p class="lead">予測体重（PBW）から一回換気量を決めます。実体重は使いません。</p>
+<div class="f"><label for="ht">身長（cm）</label><input id="ht" type="number" inputmode="decimal" min="120" max="220" step="0.1" value="165"></div>
+<div class="f"><label id="sexl">性別</label>
+<div class="seg" role="group" aria-labelledby="sexl"><button id="sm" type="button" aria-pressed="true">男性</button><button id="sf" type="button" aria-pressed="false">女性</button></div></div>
+<div class="pbw"><small>予測体重</small><b class="num" id="pbw">–</b> kg
+<small id="pbwf">男性：50 + 0.91 ×（身長 − 152.4）</small>
+<small id="vtr" class="num"></small></div>
+</div>
+<div>
+<div class="vent" aria-label="初期設定">
+<div class="vtop"><span class="mode">A/C　VC</span><span>初期設定</span></div>
+<div class="knobs">
+<div class="k"><div class="n">一回換気量 Vt</div><div class="v num"><span id="dVt">–</span><span class="u">mL</span></div><div class="h" id="dVth"></div></div>
+<div class="k"><div class="n">呼吸回数 RR</div><div class="v num">16<span class="u">回/分</span></div><div class="h">PaCO₂ 40前後を目標に調整。28回/分を超えるなら高次施設に相談</div></div>
+<div class="k"><div class="n">PEEP</div><div class="v num">8<span class="u">cmH₂O</span></div><div class="h">低酸素が続けばLowerテーブルで増量</div></div>
+<div class="k"><div class="n">FiO₂</div><div class="v num">1.0<span class="u">→ 漸減</span></div><div class="h">SpO₂ 92〜96%を保てる所まで0.1ずつ下げる</div></div>
+</div>
+<div class="foot">30分後に動脈血ガス（PaO₂・PaCO₂・pH）を採取し、下の「2. 30分後の再評価」に入力してください。以降はSpO₂を見ながら「3」でFiO₂・PEEPを調整します。吸気流量・トリガー感度・アラームは各施設の機種設定に従ってください。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Lower PEEP / FiO₂ テーブル</h2>
+<p class="lead">酸素化が改善しない時はFiO₂の高い方へ1段ずつ。良好なら低い方へ1段ずつ（FiO₂を先に下げる）。このナビの範囲はPEEP 8〜14です。</p>
+<div class="tbl"><table>
+<thead><tr><th>FiO₂</th><th class="dim">0.3</th><th class="dim">0.4</th><th>0.5</th><th>0.6</th><th>0.7</th><th>0.8</th><th>0.9</th><th class="dim">1.0</th></tr></thead>
+<tbody><tr><td>PEEP（cmH₂O）</td><td class="dim">5</td><td class="dim">5〜8</td><td>8〜10</td><td>10</td><td>10〜14</td><td>14</td><td>14〜<span class="dim">18</span></td><td class="dim">18〜24</td></tr></tbody>
+</table></div>
+<div class="tblv"><table><thead><tr><th>FiO₂</th><th>PEEP（cmH₂O）</th></tr></thead><tbody id="tv"></tbody></table></div>
+<div class="legend"><span>薄字：このナビでは使わない範囲（PEEPは8未満に下げない／14を超える場合は高次施設に相談）</span></div>
+<div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band alt" id="eval"><div class="wrap">
+<h2>2. 30分後の再評価</h2>
+<p class="lead">現在の設定と血液ガスを入れると、次の設定案を出します。提案を採用すると、次の30分後の評価にそのまま進めます。</p>
+<div class="ev">
+<form id="fm" novalidate>
+<fieldset><legend>現在の設定</legend><div class="g">
+<div class="f"><label for="cVt">Vt（mL）</label><input id="cVt" type="number" inputmode="numeric" step="10"></div>
+<div class="f"><label for="cRR">設定RR（回/分）</label><input id="cRR" type="number" inputmode="numeric" value="16"></div>
+<div class="f"><label for="cPEEP">PEEP</label><select id="cPEEP"><option>8</option><option>10</option><option>12</option><option>14</option></select></div>
+<div class="f"><label for="cF">FiO₂</label><select id="cF"><option>0.3</option><option>0.4</option><option>0.5</option><option>0.6</option><option>0.7</option><option>0.8</option><option>0.9</option><option selected>1.0</option></select></div>
+</div></fieldset>
+<fieldset><legend>血液ガス・測定値</legend><div class="g">
+<div class="f"><label for="gO">PaO₂（mmHg）</label><input id="gO" type="number" inputmode="decimal"></div>
+<div class="f"><label for="gC">PaCO₂（mmHg）</label><input id="gC" type="number" inputmode="decimal"></div>
+<div class="f"><label for="gpH">pH <span class="opt">任意</span></label><input id="gpH" type="number" inputmode="decimal" step="0.01"></div>
+<div class="f"><label for="gTot">実測RR <span class="opt">任意</span></label><input id="gTot" type="number" inputmode="numeric"></div>
+<div class="f"><label for="gPl">Pplat <span class="opt">任意</span></label><input id="gPl" type="number" inputmode="decimal"></div>
+</div></fieldset>
+<div class="row"><button class="btn" type="submit">次の設定を提案</button><button class="btn ghost" type="button" id="reset">初期設定に戻す</button></div>
+</form>
+<div>
+<div class="out" id="out" aria-live="polite"><p class="empty">PaO₂ と PaCO₂ を入力して「次の設定を提案」を押してください。</p></div>
+<div class="hist" id="hist"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="spo2"><div class="wrap">
+<h2>3. その後はSpO₂でFiO₂を調整</h2>
+<p class="lead">30分後の血液ガスで方針が決まったら、以降はSpO₂ 92〜96%を目標にFiO₂を0.1ずつ動かし、PEEPはテーブルに合わせて追従させます。CO₂が気になる時は血液ガスを取り直して2に戻ってください。</p>
+<div class="ev">
+<form id="fs" novalidate>
+<div class="g">
+<div class="f"><label for="sF">現在のFiO₂</label><select id="sF"><option>0.3</option><option>0.4</option><option>0.5</option><option>0.6</option><option>0.7</option><option>0.8</option><option>0.9</option><option selected>1.0</option></select></div>
+<div class="f"><label for="sP">現在のPEEP</label><select id="sP"><option>8</option><option>10</option><option>12</option><option>14</option></select></div>
+<div class="f"><label for="sS">SpO₂（%）</label><input id="sS" type="number" inputmode="numeric" min="50" max="100"></div>
+</div>
+<div class="row" style="margin-top:16px"><button class="btn" type="submit">次の一手を提案</button></div>
+</form>
+<div>
+<div class="out" id="sout" aria-live="polite"><p class="empty">SpO₂を入力して「次の一手を提案」を押してください。FiO₂・PEEPは2で採用した設定が自動で入ります。</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>判断のルール</h2>
+<p class="lead">提案はすべて下の基準から機械的に出しています。患者の状態に合わない時は臨床判断を優先してください。</p>
+<div class="notes">
+<div><h3>酸素化（PaO₂）</h3><ul>
+<li>目標 PaO₂ 60〜80 mmHg（SpO₂ 92〜96%）</li>
+<li>60未満：テーブルを右へ1段（FiO₂を0.1上げる、その段の上限ならPEEPを2上げる）。50未満はFiO₂を0.2上げる</li>
+<li>80超：FiO₂から下げる（80〜100は0.1、100〜150は0.2、150超は0.3）。その段の下限ならPEEPを2下げる</li>
+<li>FiO₂ 0.3・PEEP 8まで下がれば離脱（SBT）の評価へ</li></ul></div>
+<div><h3>30分後以降（SpO₂）</h3><ul>
+<li>目標 SpO₂ 92〜96%。範囲内なら変更なし</li>
+<li>92未満：FiO₂を0.1上げる（88未満は0.2）。その段の上限ならPEEPを2上げる</li>
+<li>96超：FiO₂を0.1下げる。その段の下限ならPEEPを2下げる</li>
+<li>1回動かしたら5〜10分様子を見て次を判断</li></ul></div>
+<div><h3>換気（PaCO₂）</h3><ul>
+<li>目標 PaCO₂ 35〜45（40前後）。範囲内なら変更なし</li>
+<li>新しいRR ≒ 現在のRR × PaCO₂ ÷ 40（自発呼吸で実測RRが多い時は実測値を使う）</li>
+<li>計算上のRRが28回/分を超える → 高次施設に相談</li>
+<li>Vtは換気の調整には使わない（肺保護のため6〜8 mL/kgの範囲を守る）</li></ul></div>
+<div class="red"><h3>高次施設に相談するとき</h3><ul>
+<li>30分調整しても改善しない：30分後の血ガスでPaO₂ 60未満、またはPaCO₂ 45超かつpH 7.25未満（pH不明ならPaCO₂ 55超）</li>
+<li>SpO₂ 92%未満が30分以上（または4回連続の評価で）続く</li>
+<li>FiO₂ 0.9・PEEP 14でも低酸素、またはFiO₂ 1.0でも低酸素</li>
+<li>P/F比 150未満（中等症以上のARDS：腹臥位などの検討）</li>
+<li>RRが28回/分を超えそう、または pH 7.20未満</li>
+<li>Pplat 30 cmH₂O超がVt 6 mL/kgでも続く</li></ul></div>
+<div class="red"><h3>このナビが合わない患者</h3><ul>
+<li>COPD・喘息の増悪（エアトラッピング、平時のPaCO₂が高い）</li>
+<li>重度の代謝性アシドーシス（呼吸性代償でPaCO₂を低く保つ必要がある）</li>
+<li>頭蓋内圧亢進、妊婦、ショックでPEEPに耐えない循環</li>
+<li>小児</li></ul></div>
+</div>
+</div></section>
+
+<footer class="band" style="padding-block:20px"><div class="wrap">本ツールは医療従事者向けに初期対応の目安を示す教育・参考用のもので、医学的判断を代替しません。「高次施設」は、集中治療ができる施設や集中治療医を指します。予測体重：ARDS Network式。PEEP/FiO₂：ARDS Network Lower PEEPテーブルを基に、PEEP 8〜14の範囲に限定。</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PS=[8,10,12,14];
+const maxF={8:.5,10:.7,12:.7,14:.9}, minF={8:.3,10:.5,12:.7,14:.7};
+const LAD=[[.3,8],[.4,8],[.5,8],[.5,10],[.6,10],[.7,10],[.7,12],[.7,14],[.8,14],[.9,14]];
+const r1=x=>Math.round(x*10)/10, r10=x=>Math.round(x/10)*10;
+const fF=x=>x.toFixed(1);
+let sex='m', hist=[];
+$('tv').innerHTML=[['0.3','5',1],['0.4','5〜8',1],['0.5','8〜10'],['0.6','10'],['0.7','10〜14'],['0.8','14'],['0.9','14〜<span class="dim">18</span>'],['1.0','18〜24',1]].map(([a,b,d])=>`<tr><td class="num${d?' dim':''}">${a}</td><td class="num${d?' dim':''}">${b}</td></tr>`).join('');
+const show=el=>{if(innerWidth<820)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const S={get(k){try{return JSON.parse(localStorage.getItem('ventnavi:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('ventnavi:'+k,JSON.stringify(v))}catch(e){}}};
+
+function pbwCalc(){const h=parseFloat($('ht').value);if(!(h>=120&&h<=220))return null;return (sex==='m'?50:45.5)+.91*(h-152.4)}
+function vtPick(p){const lo=6*p,hi=8*p;let best=null;for(let v=Math.ceil(lo/50)*50;v<=hi;v+=50){if(best===null||Math.abs(v-7*p)<Math.abs(best-7*p))best=v}return best??r10(7*p)}
+
+function step1(){
+  const p=pbwCalc();
+  $('sm').setAttribute('aria-pressed',sex==='m');$('sf').setAttribute('aria-pressed',sex==='f');
+  $('pbwf').textContent=(sex==='m'?'男性：50':'女性：45.5')+' + 0.91 ×（身長 − 152.4）';
+  if(!p){$('pbw').textContent='–';$('dVt').textContent='–';$('dVth').textContent='身長は120〜220 cmで入力';$('vtr').textContent='';return}
+  const v=vtPick(p);
+  $('pbw').textContent=p.toFixed(1);
+  $('vtr').innerHTML=[6,7,8].map(k=>`<span>${k} mL/kg = ${Math.round(k*p)} mL</span>`).join('');
+  $('dVt').textContent=v;
+  $('dVth').textContent=`${(v/p).toFixed(1)} mL/kg（6〜8 mL/kgの範囲で50 mL単位）`;
+  if(!$('cVt').value||$('cVt').dataset.auto==='1'){$('cVt').value=v;$('cVt').dataset.auto='1'}
+  S.set('h',{ht:$('ht').value,sex});
+  drawSteps();
+}
+
+function drawSteps(res){
+  const f=parseFloat($('cF').value),p=parseInt($('cPEEP').value);
+  const tf=res?res.f:f,tp=res?res.p:p;
+  $('steps').innerHTML='<span class="st" style="background:transparent;padding-left:0">段階：</span>'+LAD.map(([a,b])=>`<span class="st num${Math.abs(a-tf)<.01&&b===tp?' on':''}">FiO₂ ${fF(a)} / PEEP ${b}</span>`).join('')+'<span class="st icu">さらに必要 → 高次施設に相談</span>';
+  document.querySelectorAll('th.cur,td.cur').forEach(e=>e.classList.remove('cur'));
+  const i=Math.round(tf*10)-2;const th=document.querySelectorAll('thead th')[i],td=document.querySelectorAll('tbody td')[i];
+  if(th&&td){th.classList.add('cur');td.classList.add('cur')}
+  [...$('tv').rows].forEach((r,k)=>r.classList.toggle('cur',k===i-1));
+}
+
+function oxy(f,p,o,why,icu){
+  if(!PS.includes(p))p=PS.find(x=>x>=p)??14;
+  if(o<60){
+    if(f>=.99){icu.push('FiO₂ 1.0でもPaO₂ 60未満');if(p<14){const n=PS[PS.indexOf(p)+1];why.push(`FiO₂は上限。つなぎとしてPEEPを${p}→${n}に上げ、高次施設へ相談`);p=n}else why.push('FiO₂・PEEPともこのナビの上限');return {f,p}}
+    if(f<maxF[p]-.001){const n=Math.min(maxF[p],r1(f+(o<50?.2:.1)));why.push(`PaO₂ ${o}（目標60〜80）で低い → テーブルを右へ：FiO₂ ${fF(f)}→${fF(n)}`);return {f:n,p}}
+    if(p<14){const n=PS[PS.indexOf(p)+1];why.push(`FiO₂ ${fF(f)}はPEEP ${p}の段の上限 → PEEP ${p}→${n}`);return {f,p:n}}
+    icu.push('FiO₂ 0.9・PEEP 14でもPaO₂ 60未満');why.push('テーブルの上限（このナビではPEEP 14まで）。FiO₂ 1.0に上げて高次施設へ相談');return {f:1,p}
+  }
+  if(o<=80){why.push(`PaO₂ ${o}は目標範囲（60〜80）→ FiO₂・PEEPは変更なし`);return {f,p}}
+  const d=o>150?.3:o>100?.2:.1;
+  if(f>minF[p]+.001){const n=Math.max(minF[p],r1(f-d));why.push(`PaO₂ ${o}で高め → FiO₂から下げる：${fF(f)}→${fF(n)}`+(n===minF[p]&&r1(f-d)<n?`（PEEP ${p}の段の下限）`:''));return {f:n,p}}
+  if(p>8){const n=PS[PS.indexOf(p)-1];why.push(`FiO₂ ${fF(f)}はPEEP ${p}の段の下限 → PEEP ${p}→${n}`);return {f,p:n}}
+  why.push(`FiO₂ 0.3・PEEP 8まで下がっています → 原因疾患が改善していれば離脱（SBT）の評価を`);return {f,p}
+}
+
+function vent(rr,c,ph,tot,why,icu){
+  const base=tot&&tot>rr?tot:rr;
+  if(ph&&ph<7.2)icu.push(`pH ${ph}（7.20未満）`);
+  if(c>=35&&c<=45){why.push(`PaCO₂ ${c}は目標範囲（35〜45）→ RRは変更なし`);return rr}
+  if(c>45){
+    const n=Math.ceil(base*c/40);
+    if(n>28){icu.push(`必要RRの計算値 ${n}回/分（28超）`);why.push(`PaCO₂ ${c}：${base}×${c}÷40 ≒ ${n}回/分は28を超える → RR 28で一旦止めて高次施設へ相談`+(ph&&ph>=7.25?`。pH ${ph}なら高CO₂許容（permissive hypercapnia）の範囲`:''));return 28}
+    why.push(`PaCO₂ ${c}で高い → RR ${base}×${c}÷40 ≒ ${n}回/分`+(tot&&tot>rr?'（実測RRを基準）':''));return n
+  }
+  if(ph&&ph<7.35){why.push(`PaCO₂ ${c}は低いが pH ${ph} はアシデミア → 代謝性アシドーシスの呼吸性代償の可能性。RRは下げず、原因検索と高次施設への相談を`);icu.push('PaCO₂低値＋アシデミア（代謝性アシドーシス疑い）');return rr}
+  if(tot&&tot>rr+2){why.push(`PaCO₂ ${c}は低いが、実測RR ${tot}が設定RR ${rr}を上回る → 自発呼吸が主体で設定RRを下げても効きにくい。痛み・不安・鎮静・発熱・アシドーシスを確認`);return rr}
+  const n=Math.max(10,Math.round(rr*c/40));
+  why.push(`PaCO₂ ${c}で低い → RR ${rr}×${c}÷40 ≒ ${n}回/分`+(n===10?'（下限10）':''));return n
+}
+
+function evaluate(e){
+  e&&e.preventDefault();
+  const cur={vt:parseFloat($('cVt').value),rr:parseFloat($('cRR').value),p:parseInt($('cPEEP').value),f:parseFloat($('cF').value)};
+  const o=parseFloat($('gO').value),c=parseFloat($('gC').value),ph=parseFloat($('gpH').value)||null,tot=parseFloat($('gTot').value)||null,pl=parseFloat($('gPl').value)||null;
+  if(!(o>0&&c>0&&cur.vt>0&&cur.rr>0)){$('out').innerHTML='<p class="alert" style="margin:0">Vt・RR・PaO₂・PaCO₂を入力してください。</p>';return}
+  const pbw=pbwCalc(),why=[],icu=[];
+  const pf=Math.round(o/cur.f);
+  if(pf<150)icu.push(`P/F比 ${pf}（150未満）`);
+  if(o<60)icu.push(`30分調整してもPaO₂ ${o}（60未満）。下の提案は相談・搬送までのつなぎ`);
+  if(c>45&&(ph?ph<7.25:c>55))icu.push(`30分調整してもPaCO₂ ${c}`+(ph?`・pH ${ph}（7.25未満）`:'（pH未入力：pHも確認を）'));
+  const ox=oxy(cur.f,cur.p,o,why,icu);
+  let rr=vent(cur.rr,c,ph,tot,why,icu), vt=cur.vt;
+  if(pl&&pl>30&&pbw){
+    const min6=r10(6*pbw);
+    if(vt>min6+5){const n=Math.max(min6,vt-r10(pbw));why.push(`Pplat ${pl}（30超）→ Vtを約1 mL/kg下げる：${vt}→${n} mL。CO₂が上がるのでRRも比例して増やす`);rr=Math.min(28,Math.ceil(rr*vt/n));vt=n}
+    else{icu.push(`Vt 6 mL/kgでもPplat ${pl}`);why.push(`Pplat ${pl}（30超）でVtはすでに約6 mL/kg → 高次施設に相談`)}
+  }
+  if(pbw&&(vt/pbw>8.2||vt/pbw<5.8))why.push(`現在のVtは ${(vt/pbw).toFixed(1)} mL/kg：6〜8 mL/kgの範囲（${r10(6*pbw)}〜${r10(8*pbw)} mL）に合わせてください`);
+  const res={vt,rr,p:ox.p,f:ox.f};
+  const rows=[['Vt',cur.vt,vt,'mL'],['RR',cur.rr,rr,'回/分'],['PEEP',cur.p,res.p,'cmH₂O'],['FiO₂',fF(cur.f),fF(res.f),'']];
+  $('out').innerHTML=
+    (icu.length?`<div class="alert">高次施設に相談してください<ul>${icu.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')+
+    `<div class="pf"><span>P/F比 <b class="num">${pf}</b></span>${pbw?`<span>Vt <b class="num">${(vt/pbw).toFixed(1)}</b> mL/kg</span>`:''}</div>`+
+    `<table class="cmp"><thead><tr><th>項目</th><th>現在</th><th>提案</th></tr></thead><tbody>${rows.map(([n,a,b,u])=>`<tr class="${String(a)!==String(b)?'chg':''}"><td>${n}</td><td class="num">${a} ${u}</td><td class="num new"><b>${b}</b> ${u}</td></tr>`).join('')}</tbody></table>`+
+    `<ul class="why">${why.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+    `<div class="row" style="margin-top:14px"><button class="btn" type="button" id="adopt">この提案を採用して次の評価へ</button></div>`;
+  drawSteps(res);show($('out'));
+  $('adopt').onclick=()=>{
+    const t=new Date();hist.push(`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}　PaO₂ ${o} / PaCO₂ ${c} → Vt ${vt}・RR ${rr}・PEEP ${res.p}・FiO₂ ${fF(res.f)}`);
+    $('cVt').value=vt;$('cVt').dataset.auto='0';$('cRR').value=rr;$('cPEEP').value=res.p;$('cF').value=fF(res.f);
+    ['gO','gC','gpH','gTot','gPl'].forEach(i=>$(i).value='');
+    $('out').innerHTML='<p class="empty">設定を更新しました。30分後の血液ガスを入力してください。</p>';
+    $('hist').innerHTML='<b>経過</b><ol>'+hist.map(x=>`<li class="num">${x}</li>`).join('')+'</ol>';
+    syncS();drawSteps();$('gO').focus();
+  };
+}
+
+let low=null;
+function syncS(){$('sF').value=$('cF').value;$('sP').value=$('cPEEP').value}
+function spo2(e){
+  e&&e.preventDefault();
+  let f=parseFloat($('sF').value),p=parseInt($('sP').value);const s=parseFloat($('sS').value);
+  if(!(s>=50&&s<=100)){$('sout').innerHTML='<p class="alert" style="margin:0">SpO₂を入力してください。</p>';return}
+  const f0=f,p0=p,why=[],icu=[];let nl=null;
+  if(s<92){
+    const now=Date.now();nl={t:low?low.t:now,n:(low?low.n:0)+1};
+    const min=Math.round((now-nl.t)/60000);
+    if(nl.n>=4||min>=30)icu.push(`SpO₂ 92%未満が続いている（${nl.n}回連続${min?`・${min}分`:''}）。30分以上調整して改善しない → 高次施設に相談`);
+    if(f>=.99){icu.push('FiO₂ 1.0でもSpO₂ 92%未満');if(p<14){const n=PS[PS.indexOf(p)+1];why.push(`FiO₂は上限。つなぎとしてPEEP ${p}→${n}に上げ、高次施設へ相談`);p=n}else why.push('FiO₂・PEEPともこのナビの上限')}
+    else if(f<maxF[p]-.001){f=Math.min(maxF[p],r1(f+(s<88?.2:.1)));why.push(`SpO₂ ${s}%（目標92〜96）で低い → FiO₂ ${fF(f0)}→${fF(f)}`)}
+    else if(p<14){p=PS[PS.indexOf(p)+1];why.push(`FiO₂ ${fF(f)}はPEEP ${p0}の段の上限 → テーブルに合わせてPEEP ${p0}→${p}`)}
+    else{f=1;icu.push('FiO₂ 0.9・PEEP 14でもSpO₂ 92%未満');why.push('テーブルの上限（このナビではPEEP 14まで）。FiO₂ 1.0に上げて高次施設へ相談')}
+    why.push('痰詰まり・チューブ位置・気胸・回路外れもあわせて確認');
+  }else if((low=null,s<=96)){why.push(`SpO₂ ${s}%は目標範囲（92〜96）→ 変更なし`)}
+  else if(f>minF[p]+.001){f=Math.max(minF[p],r1(f-.1));why.push(`SpO₂ ${s}%で高め → FiO₂ ${fF(f0)}→${fF(f)}`)}
+  else if(p>8){p=PS[PS.indexOf(p)-1];why.push(`FiO₂ ${fF(f)}はPEEP ${p0}の段の下限 → テーブルに合わせてPEEP ${p0}→${p}`)}
+  else why.push('FiO₂ 0.3・PEEP 8まで下がっています → 原因疾患が改善していれば離脱（SBT）の評価を');
+  const rows=[['FiO₂',fF(f0),fF(f),''],['PEEP',p0,p,'cmH₂O']];
+  const chg=f!==f0||p!==p0;
+  $('sout').innerHTML=(icu.length?`<div class="alert">高次施設に相談してください<ul>${icu.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')+
+    `<table class="cmp"><thead><tr><th>項目</th><th>現在</th><th>提案</th></tr></thead><tbody>${rows.map(([n,a,b,u])=>`<tr class="${String(a)!==String(b)?'chg':''}"><td>${n}</td><td class="num">${a} ${u}</td><td class="num new"><b>${b}</b> ${u}</td></tr>`).join('')}</tbody></table>`+
+    `<ul class="why">${why.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+    (chg?`<div class="row" style="margin-top:14px"><button class="btn" type="button" id="sadopt">変更して5〜10分後に再確認</button></div>`:'');
+  drawSteps({f,p});show($('sout'));
+  if(chg)$('sadopt').onclick=()=>{
+    const t=new Date();hist.push(`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}　SpO₂ ${s}% → FiO₂ ${fF(f)}・PEEP ${p}`);low=nl;
+    $('sF').value=fF(f);$('sP').value=p;$('cF').value=fF(f);$('cPEEP').value=p;$('sS').value='';
+    $('sout').innerHTML='<p class="empty">変更しました。5〜10分後のSpO₂を入力してください。</p>';
+    $('hist').innerHTML='<b>経過</b><ol>'+hist.map(x=>`<li class="num">${x}</li>`).join('')+'</ol>';
+    drawSteps();$('sS').focus();
+  };
+}
+$('fs').addEventListener('submit',spo2);
+$('sF').addEventListener('change',()=>{$('cF').value=$('sF').value;drawSteps()});
+$('sP').addEventListener('change',()=>{$('cPEEP').value=$('sP').value;drawSteps()});
+$('cF').addEventListener('change',syncS);$('cPEEP').addEventListener('change',syncS);
+
+$('sm').onclick=()=>{sex='m';step1()};$('sf').onclick=()=>{sex='f';step1()};
+$('ht').addEventListener('input',step1);
+$('cVt').addEventListener('input',()=>{$('cVt').dataset.auto='0'});
+$('cPEEP').addEventListener('change',()=>drawSteps());$('cF').addEventListener('change',()=>drawSteps());
+$('fm').addEventListener('submit',evaluate);
+$('reset').onclick=()=>{$('cVt').dataset.auto='1';$('cVt').value='';$('cRR').value=16;$('cPEEP').value='8';$('cF').value='1.0';hist=[];low=null;$('hist').innerHTML='';syncS();$('out').innerHTML='<p class="empty">PaO₂ と PaCO₂ を入力して「次の設定を提案」を押してください。</p>';step1()};
+const sv=S.get('h');if(sv){if(sv.ht)$('ht').value=sv.ht;if(sv.sex)sex=sv.sex}
+$('cVt').dataset.auto='1';
+step1();
+}
+</script>
+</body>
+</html>
