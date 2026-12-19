@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人工呼吸器 離脱と抜管</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--sub:#505654;--line:#1a1a1a;--red:#c00d0d;--no:#2b665d;--noi:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+header{background:#b9ded4;color:var(--ink);padding:18px 16px}
+h1{margin:0;font-size:25px;line-height:1.3}
+header div,main{max-width:640px;margin:auto}
+main{padding:16px 16px 40px}
+h2{margin:0 0 6px;font-size:18px}
+p{margin:0}
+section{border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.n{width:40px;height:40px;border-radius:50%;background:var(--no);color:var(--noi);display:grid;place-items:center;font-size:21px;font-weight:700}
+.big{font-size:22px;font-weight:700;line-height:1.4}
+.r{color:var(--red)}
+.s{color:var(--sub);font-size:15px}
+.ar{text-align:center;font-size:20px;line-height:1;padding:8px 0;color:var(--sub)}
+.end{font-size:14px;color:var(--sub);margin-top:20px}
+.nw{white-space:nowrap}
+main>section+section{margin-top:16px}
+ul.l{margin:0;padding-left:1.3em}.l li{padding:4px 0}.l small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+h3{margin:14px 0 2px;font-size:16px}
+.g{margin:14px 0 6px;padding:8px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #c9d3d0}td{text-align:right;font-weight:700;font-size:20px;white-space:nowrap}
+tr:last-child>*{border-bottom:0}
+.full{grid-column:1/-1}.step h2{margin:0;font-size:20px}
+.ck{margin:0;padding:0;list-style:none}.ck li+li{border-top:1px solid #c9d3d0}
+.ck label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;cursor:pointer}
+.ck input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--no)}
+.ck small{display:block;font-size:15px;color:var(--sub)}
+button{font:inherit;font-weight:700;width:100%;min-height:44px;margin-top:10px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+td.t{text-align:left;font-size:17px;white-space:normal;padding-left:12px}th{white-space:nowrap}
+.w th{font-size:22px;color:var(--no);width:32px}.w td{font-size:17px;white-space:normal;text-align:left}.w small{font-weight:400;color:var(--sub);font-size:15px;display:block}
+</style>
+</head>
+<body>
+<header><div><h1>人工呼吸器 離脱と抜管</h1></div></header>
+<main>
+<section><h2>対象</h2><p><b><span class="nw">15歳以上</span>、挿管から <span class="nw">24時間以上</span></b></p><p class="s">予定手術後の早期抜管などは対象外</p><p class="r" style="margin-top:6px"><b>SATとSBTの両方に成功するまで抜管しない</b></p></section>
+<div class="ar" aria-hidden="true">▼</div>
+<section class="step"><div class="n">1</div><div><h2>SAT</h2><p class="s">自発覚醒トライアル：鎮静を減らして覚醒をみる</p></div><div class="full"><h3>対象</h3><p>鎮静薬を使用中で、<span class="nw">RASS ≦ −2</span></p><h3 class="g" style="background:#f3b9b5">行わない（1つでも）</h3><ul class="l"><li>痙攣重積</li><li>コントロール不良のアルコール離脱症状</li><li>筋弛緩薬を使用中</li><li>興奮が続き、鎮静薬を増量中</li><li><span class="nw">24時間以内</span>の心筋虚血・頭蓋内圧亢進・新たな不整脈</li><li>そのほか、鎮静薬を減らすリスクのほうが高い</li></ul><h3>方法</h3><p>不要な鎮静薬・鎮痛薬を減量または中止</p><p class="s">痛みに必要な鎮痛薬は続ける</p><p class="big"><span class="nw">30分〜4時間</span> 観察</p><h3 class="g" style="background:#b9ded4">成功</h3><p><span class="nw">RASS −1〜0</span>（声かけで開眼し、指示に従える）で、下の失敗基準に当てはまらない</p><h3 class="g" style="background:#fbe384">失敗（1つでも）</h3><ul class="l"><li>不安・不穏・疼痛で指示に従えない</li><li><span class="nw">呼吸数 ＞ 30 /分</span></li><li><span class="nw">SpO₂ ＜ 88%</span></li><li>不整脈や呼吸促迫の出現</li></ul><p class="r" style="margin-top:10px"><b>失敗したら鎮静薬を元の量で再開し、翌日に再評価</b></p></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+<section class="step"><div class="n">2</div><div><h2>SBT</h2><p class="s">自発呼吸トライアル：補助を減らして呼吸をみる</p></div><div class="full"><h3 class="g" style="background:#b9ded4">開始の条件（すべて）</h3><ul class="l"><li><span class="nw">P/F ≧ 150</span>（<span class="nw">FiO₂ ≦ 0.4</span>、<span class="nw">PEEP ≦ 8 cmH₂O</span>）</li><li>呼吸補助筋の使用や奇異性呼吸が許容範囲内</li><li><span class="nw">HR ＜ 140 /分</span></li><li><span class="nw">収縮期血圧 90〜180 mmHg</span></li><li>カテコラミンを増量しておらず、減量できる見込み</li></ul><h3>設定</h3><table><tr><th>モード</th><td>PSV</td></tr><tr><th>FiO₂</th><td>≦ 0.5</td></tr><tr><th>PS</th><td>≦ 5 cmH₂O</td></tr><tr><th>PEEP</th><td>≦ 5 cmH₂O</td></tr></table><p class="big"><span class="nw">30〜120分</span> 観察</p><p>評価は<b><span class="nw">1日1回</span>だけ</b></p><h3 class="g" style="background:#fbe384">失敗（1つでも）</h3><ul class="l"><li><span class="nw">SpO₂ ＜ 90%</span>、<span class="nw">PaO₂ ＜ 60 mmHg</span></li><li><span class="nw">呼吸数 ＞ 30 /分</span></li><li>一回換気量 <span class="nw">＜ 4 mL/kg</span>（理想体重）</li><li>呼吸数 ÷ 一回換気量（L） <span class="nw">＞ 105</span></li><li>呼吸努力や奇異性呼吸が許容できない</li><li><span class="nw">HR ＞ 140 /分</span></li><li>急激な血圧変動</li><li>不整脈の出現</li><li>新たな意識の変化</li><li>冷汗、強い呼吸困難感</li><li>そのほか、離脱困難を予想させる懸念がある</li></ul><p class="r" style="margin-top:10px"><b>失敗したら元の呼吸器設定に戻し、下の「WEANS NOW」で原因を探す。翌日に再評価</b></p></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+<section class="step"><div class="n">3</div><div><h2>カフリークテスト（CLT）</h2><p class="s">抜管後の喉頭浮腫のリスクをみる</p></div><div class="full"><h3>対象</h3><p>挿管から <span class="nw">36時間以上</span>、上気道狭窄の懸念がある患者</p><p class="s">懸念の例：挿管困難、太いチューブ、女性、外傷</p><h3>方法</h3><ol class="l"><li>口腔内・気管内・カフ上を吸引</li><li><span class="nw">A/C-VC</span>、一回換気量 <span class="nw">10〜12 mL/kg</span>（理想体重）に設定</li><li>カフを入れたまま、一回換気量（A）を記録</li><li>カフを抜き、呼吸が落ち着いたら <span class="nw">連続6呼吸</span>の呼気量を記録。低いほうから <span class="nw">3呼吸</span>の平均をBとする</li></ol><p class="big"><span class="nw">リーク量 ＝ A − B</span></p><p><span class="nw">リーク率 ＝（A − B）÷ A</span></p><h3 class="g" style="background:#fbe384">陽性＝リークが少ない</h3><p class="big"><span class="nw">110 mL 以下</span> または <span class="nw">10% 未満</span></p><p class="s">陰性でも喉頭浮腫は否定できない</p><h3>陽性なら、ステロイドを検討</h3><p>メチルプレドニゾロン</p><p class="big"><span class="nw">1回 20 mg</span>を <span class="nw">4時間ごと</span></p><p>抜管予定の<b><span class="nw">12時間前</span></b>から<span class="nw">計4回</span>（<span class="nw">合計 80 mg</span>）</p><p>4回目の投与後にCLTを再検</p><h3>再検でも陽性、または喉頭浮腫のリスクあり</h3><p>チューブエクスチェンジャーを検討</p><ul class="l"><li>口唇 <span class="nw">25 cm 前後</span>（挿管チューブの長さを参考）</li><li>挿入後 <span class="nw">30分〜1時間</span>で、抜けるか評価</li><li>以降は数時間ごとに再評価。留置は最大 <span class="nw">24時間程度</span></li></ul></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+<form><section class="step"><div class="n">4</div><div><h2>抜管前チェック</h2><p class="s">すべて確認してから抜管する</p></div><div class="full"><h3 class="g" style="background:#b9ded4">原疾患</h3><ul class="ck"><li><label><input type="checkbox"><span>改善傾向にある</span></label></li></ul><h3 class="g" style="background:#b9ded4">気道</h3><ul class="ck"><li><label><input type="checkbox"><span>咳の力が十分</span></label></li><li><label><input type="checkbox"><span>痰の量が多すぎない<small><span class="nw">2〜3時間ごと</span>の吸引は「多い」</small></span></label></li><li><label><input type="checkbox"><span>CLTの評価と対処が済んでいる</span></label></li><li><label><input type="checkbox"><span>挿管時の情報を確認した（あれば）</span></label></li></ul><h3 class="g" style="background:#b9ded4">呼吸・循環</h3><ul class="ck"><li><label><input type="checkbox"><span>SBTの失敗基準に該当しない</span></label></li><li><label><input type="checkbox"><span><span class="nw">P/F ≧ 150</span>（<span class="nw">FiO₂ ≦ 0.4</span>、<span class="nw">PEEP ≦ 8 cmH₂O</span>）</span></label></li><li><label><input type="checkbox"><span>呼吸補助筋の使用や奇異性呼吸が許容範囲内</span></label></li><li><label><input type="checkbox"><span><span class="nw">HR ＜ 140 /分</span></span></label></li><li><label><input type="checkbox"><span><span class="nw">収縮期血圧 90〜180 mmHg</span></span></label></li><li><label><input type="checkbox"><span>カテコラミンを増量しておらず、減量できる見込み</span></label></li></ul><h3 class="g" style="background:#b9ded4">意識</h3><ul class="ck"><li><label><input type="checkbox"><span>SATの評価と対処が済んでいる</span></label></li><li><label><input type="checkbox"><span><span class="nw">GCS ≧ 8</span> で、悪化傾向にない</span></label></li><li><label><input type="checkbox"><span>過度な不穏がない</span></label></li></ul><p class="s">意識の基準を満たさなくても、本人・家族・医療チームの合意があれば抜管を検討してよい</p><h3 class="g" style="background:#b9ded4">段取り</h3><ul class="ck"><li><label><input type="checkbox"><span>挿管の継続が必要な検査・手術の予定がない</span></label></li><li><label><input type="checkbox"><span>経腸栄養を抜管の <b><span class="nw">6時間前</span></b>に中止した<small>中止が遅れただけでは抜管延期の理由にならない。胃内容の貯留が心配なら胃エコーで確認</small></span></label></li><li><label><input type="checkbox"><span>再挿管の準備をした<small>上気道狭窄のリスクがあれば、緊急気管切開の器具も</small></span></label></li><li><label><input type="checkbox"><span>抜管後の酸素療法を決めた</span></label></li><li><label><input type="checkbox"><span>懸念事項への対応をチームで共有した</span></label></li></ul><button type="reset">チェックをすべて外す</button></div></section></form>
+<div class="ar" aria-hidden="true">▼</div>
+<section class="step"><div class="n">5</div><div><h2>抜管後</h2><p class="s">酸素療法と再挿管の判断</p></div><div class="full"><h3>観察</h3><p class="big"><span class="nw">1時間は 15分ごと</span></p><p>呼吸数、SpO₂、心拍、血圧、意識、呼吸様式、咳の力、頸部・胸部の聴診、嗄声・喘鳴</p><p style="margin-top:6px">再挿管リスクが高ければ、<b><span class="nw">30分後</span></b>に血液ガス</p><h3>酸素療法：リスクが低い</h3><p>低流量の酸素療法</p><h3 class="g" style="background:#fbe384">予防的にHFNC・NIVを検討</h3><ul class="l"><li>肥満（<span class="nw">BMI ＞ 30</span>）</li><li>心不全、慢性呼吸器疾患などの基礎疾患</li><li><span class="nw">75歳以上</span></li><li>筋力低下による呼吸筋疲労の懸念</li><li>再挿管リスクが高い<small>SBT失敗、CLT陽性、痰を出しにくいなど</small></li></ul><p style="margin-top:6px"><span class="nw">P/F ＜ 200</span> はHFNC、心不全・COPDはNIVを考慮</p><h3>初期設定の目安</h3><table><tr><th>HFNC</th><td>40〜60 L/分</td></tr><tr><th>NIV（CPAP）</th><td>4〜8 cmH₂O</td></tr><tr><th>NIV（S/T）</th><td style="white-space:normal"><span class="nw">IPAP 8 /</span> <span class="nw">EPAP 4 cmH₂O</span></td></tr><tr><th>FiO₂</th><td style="white-space:normal">0.5 <span class="nw s">SpO₂ ≧ 92%</span></td></tr><tr><th>設定温度</th><td>36℃</td></tr></table><p>装着後<b><span class="nw">30分以内</span></b>に血液ガスをとり、設定を見直す</p><h3 class="g" style="background:#f3b9b5">喘鳴など、上気道狭窄があるとき</h3><ul class="l"><li>アドレナリン <span class="nw">1 mg</span> ＋ 生食 <span class="nw">5 mL</span> をネブライザーで吸入</li><li>メチルプレドニゾロン <span class="nw">0.5〜1 mg/kg</span> ＋ 生食 <span class="nw">100 mL</span></li><li>HFNC・NIV、利尿薬を検討</li><li>痰の貯留を除外し、声門を直接みる</li><li>再挿管の必要性を複数の医師で検討</li></ul><p class="r" style="margin-top:6px"><b>閉塞・高度狭窄は直ちに再挿管。難しければ、ためらわず緊急気管切開</b></p><h3 class="g" style="background:#f3b9b5">再挿管を検討（1つでも）</h3><ul class="l"><li>アシドーシス、低酸素血症</li><li>頻呼吸、努力呼吸</li><li>痰を出せない</li><li>HFNC・NIVが <b class="r"><span class="nw">24時間</span>を超える</b></li></ul></div></section>
+<section style="margin-top:16px"><h2>SBT失敗の原因：WEANS NOW</h2><table class="w"><tr><th>W</th><td>覚醒度<small>Wakefulness</small></td></tr><tr><th>E</th><td>電解質異常<small>Electrolytes</small></td></tr><tr><th>A</th><td>酸塩基状態<small>Acid-base status</small></td></tr><tr><th>N</th><td>低栄養<small>Nutrition</small></td></tr><tr><th>S</th><td>分泌物<small>Secretion</small></td></tr><tr><th>N</th><td>神経筋機能<small>Neurologic state</small></td></tr><tr><th>O</th><td>酸素化<small>Oxygenation</small></td></tr><tr><th>W</th><td>呼吸仕事量<small>Work of breathing</small></td></tr></table></section>
+<p class="end">医療従事者向けの参考情報です。患者の状態と各施設の基準を優先してください。</p>
+</main></body></html>
