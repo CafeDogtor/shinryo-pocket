@@ -3,7 +3,7 @@
 // file: このフォルダ内のファイル（.html / .pdf）、または https:// で始まるURL
 // id は一度決めたら変えないでください（お気に入りの記録に使います）。
 // ファイルを足す・直すたびに VERSION を変えると、オフライン用の保存も入れ替わります。
-self.VERSION = "2026-12-19-24";
+self.VERSION = "2026-12-19-25";
 self.ITEMS = [
   { id: "vent", type: "tool", cat: "呼吸", title: "人工呼吸器 初期設定ナビ",
     desc: "身長と性別から初期設定、血液ガスとSpO₂から次の調整案",
@@ -25,5 +25,8 @@ self.ITEMS = [
     words: "CHD CHDF KRT RRT 持続透析 血液浄化 急性腎障害 AKI 高カリウム アシドーシス 溢水 ナファモスタット ACT 抗凝固 とうせき", file: "manuals/crrt.html", updated: "2026-12-19" },
   { id: "vte", type: "manual", cat: "予防", title: "VTE予防",
     desc: "ヘパリン皮下注・IPC・離床の選び方と、毎日のチェックリスト",
-    words: "DVT PE 深部静脈血栓症 肺血栓塞栓症 静脈血栓塞栓症 肺塞栓 ヘパリンカルシウム 間欠的空気圧迫 フットポンプ HIT 抗凝固 けっせんよぼう", file: "manuals/vte.html", updated: "2026-12-19" }
+    words: "DVT PE 深部静脈血栓症 肺血栓塞栓症 静脈血栓塞栓症 肺塞栓 ヘパリンカルシウム 間欠的空気圧迫 フットポンプ HIT 抗凝固 けっせんよぼう", file: "manuals/vte.html", updated: "2026-12-19" },
+  { id: "sup", type: "manual", cat: "予防", title: "ストレス潰瘍予防",
+    desc: "リスク因子のチェックで適応を判定、薬の選び方と中止の目安",
+    words: "SUP stress ulcer 消化管出血 胃潰瘍 PPI H2RA H2ブロッカー ランソプラゾール エソメプラゾール ファモチジン 胃薬 かいよう", file: "manuals/sup.html", updated: "2026-12-19" }
 ];
