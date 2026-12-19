@@ -3,7 +3,7 @@
 // file: このフォルダ内のファイル（.html / .pdf）、または https:// で始まるURL
 // id は一度決めたら変えないでください（お気に入りの記録に使います）。
 // ファイルを足す・直すたびに VERSION を変えると、オフライン用の保存も入れ替わります。
-self.VERSION = "2026-12-19-29";
+self.VERSION = "2026-12-19-33";
 self.ITEMS = [
   { id: "vent", type: "tool", cat: "呼吸", title: "人工呼吸器 初期設定ナビ",
     desc: "身長と性別から初期設定、血液ガスとSpO₂から次の調整案",
@@ -14,6 +14,9 @@ self.ITEMS = [
   { id: "abx-dose", type: "tool", cat: "感染", title: "抗菌薬 腎機能別投与量",
     desc: "年齢・体重・Crと透析の有無から、薬ごとの投与量",
     words: "抗生剤 抗生物質 抗真菌薬 抗ウイルス薬 腎不全 eGFR CCr HD CHDF PD 内服 こうきんやく", file: "tools/abx-dose.html", updated: "2026-12-19" },
+  { id: "dka", type: "tool", cat: "代謝", title: "DKAサポート",
+    desc: "輸液・K補正・持続インスリンの開始量と、1時間ごとの流量調整",
+    words: "糖尿病性ケトアシドーシス 糖尿病 高血糖 血糖 インスリン ヒューマリン カリウム ケトン アシドーシス スライディング ソルデム とうにょうびょう", file: "tools/dka.html", updated: "2026-12-19" },
   { id: "weaning", type: "manual", cat: "呼吸", title: "人工呼吸器 離脱と抜管",
     desc: "SAT・SBT・カフリークテスト、抜管前チェック、抜管後の酸素療法",
     words: "ventilator weaning extubation ウィーニング SAT SBT CLT 自発覚醒 自発呼吸 喉頭浮腫 HFNC NIV NPPV WEANS NOW りだつ ばっかん", file: "manuals/weaning.html", updated: "2026-12-19" },

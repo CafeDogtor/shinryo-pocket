@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DKAサポート</title>
+<style>
+:root{color-scheme:light;--ink:#1a1a1a;--sub:#505654;--red:#b3150f;--no:#2b665d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+header{background:#b9ded4;padding:18px 16px}
+h1{margin:0;font-size:25px;line-height:1.3}
+header div,main{max-width:640px;margin:auto}
+main{padding:16px 16px 40px}
+h2{margin:0;font-size:20px}
+h3{margin:18px 0 8px;font-size:17px;padding:8px 12px;border-radius:8px;background:#b9ded4}
+p{margin:0}p+p{margin-top:6px}
+section{border:2px solid var(--ink);border-radius:12px;padding:14px 16px}
+.must{border-color:var(--red)}
+.must h2{font-size:18px;color:var(--red)}
+.must ul{margin:0;padding:0;list-style:none}
+.must li{font-size:20px;font-weight:700;line-height:1.4;padding:8px 0}
+.must li+li{border-top:1px solid #c9d3d0}
+.must small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center}
+.full{grid-column:1/-1}
+.n{width:40px;height:40px;border-radius:50%;background:var(--no);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700}
+.big{font-size:22px;font-weight:700;line-height:1.4}
+.r{color:var(--red)}
+.s{color:var(--sub);font-size:15px}
+.nw{white-space:nowrap}
+.ar{text-align:center;font-size:20px;line-height:1;padding:8px 0;color:var(--sub)}
+.mix{border:2px solid var(--ink);border-radius:8px;padding:10px 12px;margin-top:10px}
+.in{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;align-items:end}
+.in label,legend{font-weight:700;font-size:15px}
+.in span{display:flex;align-items:center;gap:6px;font-weight:400;margin-top:4px}
+input[type=number]{font:inherit;font-size:20px;font-weight:700;width:100%;min-height:48px;padding:4px 10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+fieldset{border:0;margin:12px 0 0;padding:0}
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.rd label{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;line-height:1.3;cursor:pointer}
+.rd label:has(:checked){background:#b9ded4}
+input[type=radio],input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--no)}
+.res{margin-top:12px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#e3f2ed}
+.res b{display:block;font-size:21px;line-height:1.35}
+.res span{display:block;font-size:15px;margin-top:4px}
+.res.mid{background:#fbe384}.res.hi{background:#fff;border-color:var(--red)}
+.res.hi b,.res .w{color:var(--red)}.res .w{font-weight:700}
+.map{display:grid;gap:8px}
+.map div{display:grid;grid-template-columns:1fr 1fr;border-radius:8px;overflow:hidden;border:2px solid var(--c)}
+.map.w div{grid-template-columns:2fr 3fr}
+.map b{background:var(--c);padding:8px}.map div>span{padding:8px;font-weight:700}
+ul.l{margin:0;padding-left:1.3em}.l li{padding:3px 0}
+.ck{margin:10px 0 0;padding:0;list-style:none}.ck li+li{border-top:1px solid #c9d3d0}
+.ck label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;cursor:pointer}
+.ck small{display:block;font-size:15px;color:var(--sub)}
+button{font:inherit;font-weight:700;width:100%;min-height:44px;margin-top:16px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+.end{font-size:14px;color:var(--sub);margin-top:20px}.end+.end{margin-top:8px}
+</style>
+</head>
+<body>
+<header><div><h1>DKAサポート</h1></div></header>
+<main>
+<form id="f" autocomplete="off">
+<section class="must"><h2>必ず守る</h2><ul>
+<li>輸液 → 電解質補正 → インスリン<small>この順番を間違えない</small></li>
+<li>カリウムが低いまま、インスリンをボーラスしない</li>
+<li>点滴は3本とる<small>輸液／電解質補正／インスリン</small></li></ul></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">1</div><h2>輸液</h2><div class="full">
+<p class="big"><span class="nw">乳酸リンゲル液</span><span class="nw">などの晶質液</span><br><span class="r nw">500〜1,000 mL/h</span></p>
+<p><b>最初の2〜4時間。<span class="nw">計2,000〜4,000 mL</span>は通常量</b></p>
+<p class="big">その後 <span class="r nw">150 mL/h</span></p>
+<p class="r"><b>※状況に応じて増減する。心不全・CKDでは特に注意</b></p>
+<p style="margin-top:10px"><b>輸液量を尿量で決めない。</b>浸透圧利尿があるため、尿量より多い持続輸液が必要</p>
+</div></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">2</div><h2>電解質補正</h2><div class="full">
+<p><b>K・P・Mgを測定する</b></p>
+<div class="in"><label>直近のK<span><input type="number" id="k" inputmode="decimal" step="any" min="1" max="10">mEq/L</span></label></div>
+<div class="res" id="kr" role="status"></div>
+<div class="map w" style="margin-top:12px">
+<div style="--c:#f3b9b5"><b>3.5未満</b><span class="r">先にK補充。<br><span class="nw">インスリンは</span><span class="nw">始めない</span></span></div>
+<div style="--c:#fbe384"><b class="nw">3.5〜4.4</b><span><span class="nw">K補充しながら</span><br><span class="nw">インスリン開始可</span></span></div>
+<div style="--c:#b9ded4"><b>4.5以上</b><span><span class="nw">K補充なしで</span><br><span class="nw">インスリン開始可</span></span></div></div>
+<p style="margin-top:8px">インスリンでKは下がる。<span class="nw">2時間後</span>に再検</p>
+<h3>K 4.5未満の補充方法</h3>
+<p><b>どちらも2時間かけて投与（<span class="nw">10 mEq/h</span>）</b></p>
+<div class="mix"><b>中心静脈から</b><p class="big"><span class="nw">生食 100 mL</span><br>＋ <span class="nw">KCL 20 mEq</span></p><p class="s"><span class="nw">約170 mEq/L</span></p></div>
+<div class="mix"><b>中心静脈路がないとき</b><p class="big"><span class="nw">生食 500 mL</span><br>＋ <span class="nw">KCL 20 mEq</span></p><p class="s"><span class="nw">約40 mEq/L</span></p></div>
+<p class="r" style="margin-top:10px"><b>中心静脈カテーテルの留置をためらわない</b></p>
+<p>投与後に血液ガスで再検</p>
+<p style="margin-top:10px"><b>P <span class="nw">1.5 mg/dL未満</span>なら補充</b></p></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">3</div><h2>持続インスリンを開始</h2><div class="full">
+<div class="mix" style="margin-top:0"><b>作り方</b><p>ヒューマリンR 50単位（0.5 mL）<br>＋ 生食 49.5 mL</p><p class="big">＝ 50単位 / 50 mL</p><p class="s"><span class="nw">1 mL/h ＝ 1単位/h</span>。濃度が違う施設では、このページのmL/hをそのまま使わない</p></div>
+<div class="in"><label>体重<span><input type="number" id="wt" inputmode="decimal" step="any" min="20" max="250">kg</span></label>
+<p>開始量<br><b class="nw">0.1単位/kg/h</b></p></div>
+<div class="res" id="ir" role="status"></div>
+</div></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">4</div><h2>1時間ごとの血糖と調整</h2><div class="full">
+<fieldset><legend>これまでにBS 200以下になった？</legend><div class="rd">
+<label><input type="radio" name="ph" value="1" checked>まだない</label>
+<label><input type="radio" name="ph" value="2">なった（切り替え済み）</label></div></fieldset>
+<div class="in"><label id="pl">1時間前のBS<span><input type="number" id="b0" inputmode="numeric" min="10" max="2000">mg/dL</span></label>
+<label>今のBS<span><input type="number" id="b1" inputmode="numeric" min="10" max="2000">mg/dL</span></label>
+<label>今の流量<span><input type="number" id="q" inputmode="decimal" step="any" min="0" max="50">mL/h</span></label>
+<p class="s">50単位/50 mL<br>中止中は 0</p></div>
+<div class="res" id="ar" role="status"></div>
+<h3>BS 200を超えている間</h3><p class="s">1時間前のBSと比べる</p>
+<div class="map" style="margin-top:6px">
+<div style="--c:#fbe384"><b class="nw">150以上低下</b><span>2 mL/h 減量</span></div>
+<div style="--c:#fbe384"><b class="nw">100〜149低下</b><span>1 mL/h 減量</span></div>
+<div style="--c:#b9ded4"><b class="nw">50〜99低下</b><span>そのまま</span></div>
+<div style="--c:#c9dbf3"><b class="nw">0〜49低下</b><span>1 mL/h 増量</span></div>
+<div style="--c:#c9dbf3"><b>上昇</b><span>2 mL/h 増量</span></div></div>
+<h3>BS 200以下になったら切り替え</h3>
+<p><b>持続インスリン：<span class="nw r">3 mL/h</span> に変更</b></p>
+<p><b>メイン：<span class="nw r">80 mL/h</span> に変更<br><span class="nw">ソルデム3A 500 mL</span><br>＋ <span class="nw">ヒューマリンR 3単位</span></b></p>
+<p>以後の目標 <b class="nw">BS 150〜250</b></p>
+<div class="map w" style="margin-top:8px">
+<div style="--c:#f3b9b5"><b>99以下</b><span class="r">持続中止<br>＋<span class="nw">20%ブドウ糖</span> <span class="nw">40 mL</span></span></div>
+<div style="--c:#fbe384"><b>100〜149</b><span>2 mL/h 減量</span></div>
+<div style="--c:#b9ded4"><b>150〜249</b><span>そのまま</span></div>
+<div style="--c:#c9dbf3"><b>250〜299</b><span>1 mL/h 増量</span></div>
+<div style="--c:#c9dbf3"><b>300〜349</b><span>1.5 mL/h 増量</span></div>
+<div style="--c:#c9dbf3"><b>350〜449</b><span>2 mL/h 増量</span></div>
+<div style="--c:#c9dbf3"><b>450以上</b><span>3 mL/h 増量</span></div></div>
+<ul class="l" style="margin-top:10px"><li>減量は<b class="nw">1 mL/h</b>まで。それに合わせて糖補充を考える<br>（メインを<span class="nw">グルアセト</span>や<span class="nw">10%ブドウ糖</span>に変更）</li>
+<li><b class="r">中止したままにしない。</b>1時間後に再検し、BS 150以上なら<b class="nw">1 mL/h</b>で再開</li>
+<li>電解質・腎機能・静脈血pHは、安定するまで<span class="nw">2〜4時間</span>ごと</li></ul></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">5</div><h2>皮下注への移行</h2><div class="full">
+<p>糖尿病専門医への相談が安全。目安は以下をすべて満たすこと</p>
+<ul class="ck">
+<li><label><input type="checkbox" class="c"><span>アニオンギャップ <span class="nw">12 mEq/L以下</span><small>ガイドラインでは<span class="nw">β-OHB 0.6 mmol/L未満</span>が望ましい</small></span></label></li>
+<li><label><input type="checkbox" class="c"><span><span class="nw">静脈血pH 7.3以上</span>、または<span class="nw">HCO₃ 18 mmol/L以上</span></span></label></li>
+<li><label><input type="checkbox" class="c"><span>経口摂取でき、嘔吐や意識障害がない</span></label></li></ul>
+<div class="res" id="sr" role="status"></div>
+<p style="margin-top:10px"><b>基礎インスリンを皮下注し、<span class="r nw">2時間後</span>に静注を中止する</b></p></div></section>
+<button type="reset">入力をすべて消す</button>
+</form>
+<p class="end">参考：ADA Standards of Care in Diabetes—2026（Diabetes Care 2026;49(Suppl 1):S339–S355）、ADA consensus report（Diabetes Care 2024;47:1257–1275）。血糖ごとの流量調整は、このページ独自の目安です。</p>
+<p class="end">医療従事者向けの参考情報です。患者の状態と各施設の基準を優先してください。</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),f=$("f");
+// 数字と単位が改行で分かれないようにする
+const nb=s=>s.replace(/(\d) (?=[a-zA-Z])/g,"$1\u00a0").replace(/(?<=[a-z\d位])\/(?=[a-z\d])/gi,"\u2060/\u2060");
+const r1=x=>Math.round(x*10)/10;
+// 空欄は null、範囲外は NaN
+const val=i=>{const e=$(i);if(e.validity.badInput)return NaN;if(e.value==="")return null;const v=+e.value;return v>=+e.min&&v<=+e.max?v:NaN};
+function put(id,cls,t,...s){
+  const e=$(id);e.className="res "+cls;e.replaceChildren();
+  const b=document.createElement("b");b.textContent=nb(t);e.append(b);
+  for(const x of s.filter(Boolean)){const p=document.createElement("span");const w=x[0]==="!";if(w)p.className="w";p.textContent=nb(w?x.slice(1):x);e.append(p)}
+}
+function show(){
+  const w=val("wt"),k=val("k"),bad=Number.isNaN,low=k!==null&&k<3.5;
+  if(k===null)put("kr","","Kを入力");
+  else if(bad(k))put("kr","mid","Kの値を確認");
+  else if(low)put("kr","hi","先にKを補充","!インスリンは始めない");
+  else if(k<4.5)put("kr","mid","Kを補充する","インスリンは開始できる","インスリンでKは下がる。2時間後に再検");
+  else put("kr","","今はK補充は不要","インスリンを開始できる","インスリンでKは下がる。2時間後に再検");
+
+  if(low)put("ir","hi","まだ始めない","K 3.5未満。補充して再検してから");
+  else if(bad(w)||bad(k))put("ir","mid","体重とKの値を確認");
+  else if(w===null||k===null)put("ir","",k===null?"先にKを入力（ステップ2）":"体重を入力");
+  else put("ir","",`${r1(w*.1)} mL/h で開始`,`${r1(w*.1)}単位/h（50単位/50 mLの場合）`);
+
+  const p2=f.elements.ph.value==="2";$("pl").hidden=p2;
+  adjust(p2,val("b0"),val("b1"),val("q"),low?`!K ${k}。インスリンの開始・再開・増量より先にKを補充`:"");
+
+  const n=f.querySelectorAll(".c:checked").length;
+  if(n===3)put("sr","","皮下注への移行を検討できる");else put("sr","mid",`まだ移行しない（${n}/3）`);
+}
+function adjust(p2,b0,b1,q,kw){
+  const out=(c,t,...s)=>put("ar",kw&&c!=="hi"?"mid":c,t,...s,kw);
+  const conc="50単位/50 mLの場合。1時間後に再検";
+  const stop=(...s)=>out("hi","持続を中止＋20%ブドウ糖 40 mL",...s,"1時間後に再検し、BS 150以上なら1 mL/hで再開");
+  const sugar="糖補充を考える（メインをグルアセトや10%ブドウ糖に変更）";
+  const main="メインをソルデム3A 500 mL＋ヒューマリンR 3単位、80 mL/hに変更";
+  if([b1,q,p2?null:b0].some(Number.isNaN))return out("mid","入力値を確認");
+  if(b1===null)return out("","今のBSを入力");
+  if(!p2&&b1<=200){ // 初めて200以下
+    const next="次回から「なった（切り替え済み）」を選ぶ";
+    if(b1<100)return stop(main,next);
+    return b1<150?out("mid","1 mL/h に変更","切り替え後の3 mL/hから、BS 150未満のため2 mL/h減量",main,sugar,next,conc)
+      :out("mid","3 mL/h に変更",main,next,conc);
+  }
+  if(p2&&b1<100)return stop();
+  if(q===null)return out("","今の流量を入力");
+  if(q===0){
+    if(!p2)return out("mid","開始量はステップ3で確認");
+    return b1>=150?out("","1 mL/h で再開",conc):out("hi","中止を継続","BS 150未満。1時間後に再検","!中止したままにしない");
+  }
+  let d,why;
+  if(p2){d=b1<150?-2:b1<250?0:b1<300?1:b1<350?1.5:b1<450?2:3;why=`BS ${b1}`}
+  else{
+    if(b0===null)return out("","1時間前のBSを入力");
+    const x=b0-b1;d=x>=150?-2:x>=100?-1:x>=50?0:x>=0?1:2;
+    why=x<0?`1時間で${-x}上昇`:`1時間で${x}低下`;
+  }
+  if(!d)return out("",`${q} mL/h のまま`,why,conc);
+  const raw=Math.round((q+d)*100)/100;
+  if(d<0&&raw<1)return out("mid",q>1?"1 mL/h に減量":`${q} mL/h のまま`,why,"下限は1 mL/h",p2&&sugar,conc);
+  out("mid",`${raw} mL/h に${d>0?"増量":"減量"}`,`${why} → ${Math.abs(d)} mL/h ${d>0?"増量":"減量"}`,p2&&raw===1&&d<0&&sugar,conc);
+}
+f.addEventListener("input",show);
+f.addEventListener("submit",e=>e.preventDefault());
+f.addEventListener("reset",()=>setTimeout(show));
+show();
+</script>
+</body></html>
