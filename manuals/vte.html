@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VTE予防</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--sub:#505654;--line:#1a1a1a;--red:#c00d0d;--no:#2b665d;--noi:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+header{background:#b9ded4;color:var(--ink);padding:18px 16px}
+h1{margin:0;font-size:25px;line-height:1.3}
+header div,main{max-width:640px;margin:auto}
+main{padding:16px 16px 40px}
+h2{margin:0 0 6px;font-size:18px}
+p{margin:0}
+section{border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.n{width:40px;height:40px;border-radius:50%;background:var(--no);color:var(--noi);display:grid;place-items:center;font-size:21px;font-weight:700}
+.big{font-size:22px;font-weight:700;line-height:1.4}
+.r{color:var(--red)}
+.s{color:var(--sub);font-size:15px}
+.ar{text-align:center;font-size:20px;line-height:1;padding:8px 0;color:var(--sub)}
+.end{font-size:14px;color:var(--sub);margin-top:20px}
+.nw{white-space:nowrap}
+main>section+section{margin-top:16px}
+ul.l{margin:0;padding-left:1.3em}.l li{padding:4px 0}.l small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+h3{margin:14px 0 2px;font-size:16px}
+.g{margin:14px 0 6px;padding:8px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #c9d3d0}td{text-align:right;font-weight:700;font-size:20px;white-space:nowrap}
+tr:last-child>*{border-bottom:0}
+.full{grid-column:1/-1}.step h2{margin:0;font-size:20px}
+.ck{margin:0;padding:0;list-style:none}.ck li+li{border-top:1px solid #c9d3d0}
+.ck label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;cursor:pointer}
+.ck input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--no)}
+.ck small{display:block;font-size:15px;color:var(--sub)}
+button{font:inherit;font-weight:700;width:100%;min-height:44px;margin-top:10px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.map{display:grid;gap:8px;margin:12px 0 0}
+.map div{display:grid;grid-template-columns:1fr 1fr;border-radius:8px;overflow:hidden;border:2px solid var(--c)}
+.map b{background:var(--c);padding:10px 12px}.map span{padding:10px 12px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div><h1>VTE予防</h1></div></header>
+<main>
+<section><h2>原則</h2><p class="big">入室から <span class="nw">24時間以内</span>に開始</p><p>離床は全員。そのうえで、ヘパリン皮下注かIPCを選ぶ（一部は併用）</p><p class="s">IPC：間欠的空気圧迫法</p></section>
+<div class="ar" aria-hidden="true">▼</div>
+<section class="step"><div class="n">1</div><div><h2>予防法を選ぶ</h2><p class="s">出血の懸念で分ける</p></div><div class="full"><h3 class="g" style="background:#f3b9b5">出血の懸念（1つでも）</h3><ul class="l"><li>活動性の出血</li><li>直近の手術・出血</li><li><span class="nw">血小板 ＜ 5万 /µL</span></li><li><span class="nw">PT-INR ＞ 1.6</span></li><li><span class="nw">APTT ＞ 50 秒</span></li></ul><div class="map"><div style="--c:#b9ded4"><b>懸念なし</b><span>ヘパリン皮下注</span></div><div style="--c:#b9ded4"><b>懸念なし＋<br>併用の対象*</b><span>ヘパリン皮下注<br>＋ IPC</span></div><div style="--c:#fbe384"><b>懸念あり</b><span>IPC</span></div><div style="--c:#fbe384"><b>HITの既往</b><span>IPC</span></div><div style="--c:#f3b9b5"><b>どちらも不可</b><span>離床のみ。毎日再検討</span></div></div>
+<p class="s" style="margin-top:6px">* 外傷（下肢・骨盤骨折、脊髄損傷）、神経筋疾患</p><p class="r" style="margin-top:10px"><b>すでに抗凝固療法中なら、ヘパリン皮下注は追加しない</b></p><p class="s">ヘパリン持続静注、DOAC、<span class="nw">PT-INR ＞ 1.6</span> のワルファリン</p></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+<section class="step"><div class="n">2</div><div><h2>予防を行う</h2><p class="s">ヘパリン皮下注・IPC・離床</p></div><div class="full"><h3 class="g" style="background:#b9ded4">ヘパリン皮下注</h3><p>ヘパリンカルシウム</p><p class="big"><span class="nw">1回 5,000単位</span> 皮下注<br><span class="nw">12時間ごと</span></p><ul class="l"><li>静注・筋注はしない</li><li>開始後 <b><span class="nw">5〜10日</span></b>はHITが起こりやすい。血小板を測定する</li><li><b class="r">血小板の著明な減少や血栓症を疑えば、ヘパリンを中止</b></li></ul><h3>硬膜外カテーテルを抜くとき</h3><p>最終投与から <b><span class="nw">10時間以上</span></b>あけて抜去</p><p>抜去後 <b><span class="nw">2時間以上</span></b>あけて再開</p><h3 class="g" style="background:#b9ded4">IPC</h3><p>使わない（1つでも）</p><ul class="l"><li>末梢動脈疾患</li><li>下肢の急性炎症</li><li>DVTの急性期</li></ul><h3 class="g" style="background:#b9ded4">離床</h3><p>全員に、できるだけ早くから。歩けないうちも下肢を動かす</p></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+<form><section class="step"><div class="n">3</div><div><h2>チェックリスト</h2><p class="s">開始時と毎日の確認</p></div><div class="full"><h3 class="g" style="background:#b9ded4">開始時</h3><ul class="ck"><li><label><input type="checkbox"><span>出血の懸念を確認した</span></label></li><li><label><input type="checkbox"><span>HITの既往を確認した</span></label></li><li><label><input type="checkbox"><span>使用中の抗凝固薬を確認した</span></label></li><li><label><input type="checkbox"><span>血小板・PT-INR・APTTを確認した</span></label></li><li><label><input type="checkbox"><span>IPCを使う場合、下肢の状態とDVTの有無を確認した</span></label></li><li><label><input type="checkbox"><span>予防法を決めて指示を出した</span></label></li></ul><h3 class="g" style="background:#b9ded4">毎日</h3><ul class="ck"><li><label><input type="checkbox"><span>新しい出血や、出血の懸念がない<small>あれば、ヘパリンを中止してIPCへ</small></span></label></li><li><label><input type="checkbox"><span>IPCのみの場合、ヘパリンに切り替えられないか検討した</span></label></li><li><label><input type="checkbox"><span>血小板が減っていない（ヘパリン使用中）</span></label></li><li><label><input type="checkbox"><span>IPCの場合、正しく装着され、皮膚に異常がない</span></label></li><li><label><input type="checkbox"><span>手術・処置・硬膜外カテーテル抜去の予定を確認した</span></label></li><li><label><input type="checkbox"><span>離床を進めた</span></label></li><li><label><input type="checkbox"><span>予防を続けるか検討した<small>目安は、歩けるようになるまで</small></span></label></li></ul><button type="reset">チェックをすべて外す</button></div></section></form>
+<p class="end">参考：米国血液学会ガイドライン（Blood Adv 2018;2:3198-225）、ヘパリンカルシウム皮下注の添付文書</p>
+<p class="end" style="margin-top:8px">医療従事者向けの参考情報です。患者の状態と各施設の基準を優先してください。</p>
+</main></body></html>
