@@ -3,7 +3,7 @@
 // file: このフォルダ内のファイル（.html / .pdf）、または https:// で始まるURL
 // id は一度決めたら変えないでください（お気に入りの記録に使います）。
 // ファイルを足す・直すたびに VERSION を変えると、オフライン用の保存も入れ替わります。
-self.VERSION = "2026-12-19-34";
+self.VERSION = "2026-12-20-40";
 self.ITEMS = [
   { id: "vent", type: "tool", cat: "呼吸", title: "人工呼吸器 初期設定ナビ",
     desc: "身長と性別から初期設定、血液ガスとSpO₂から次の調整案",
@@ -17,6 +17,9 @@ self.ITEMS = [
   { id: "dka", type: "tool", cat: "代謝", title: "DKAサポート",
     desc: "輸液・K補正・持続インスリンの開始量と、1時間ごとの流量調整",
     words: "糖尿病性ケトアシドーシス 糖尿病 高血糖 血糖 インスリン ヒューマリン カリウム ケトン アシドーシス スライディング ソルデム とうにょうびょう", file: "tools/dka.html", updated: "2026-12-19" },
+  { id: "intubation", type: "manual", cat: "呼吸", title: "気管挿管チェックリスト",
+    desc: "困難気道の評価、準備、薬の量、挿管できないときのアルゴリズム、図の資料",
+    words: "intubation RSI DSI 胃エコー 気道確保 困難気道 LEMON MOANS HOP 喉頭鏡 ケタミン ケタラール フェンタニル プロポフォール ミダゾラム ロクロニウム エスラックス 筋弛緩 意識下挿管 リドカイン キシロカイン スガマデクス ブリディオン MACOCHA BURP 輪状甲状間膜切開 食道挿管 カプノ そうかん", file: "manuals/intubation.html", updated: "2026-12-20" },
   { id: "weaning", type: "manual", cat: "呼吸", title: "人工呼吸器 離脱と抜管",
     desc: "SAT・SBT・カフリークテスト、抜管前チェック、抜管後の酸素療法",
     words: "ventilator weaning extubation ウィーニング SAT SBT CLT 自発覚醒 自発呼吸 喉頭浮腫 HFNC NIV NPPV WEANS NOW りだつ ばっかん", file: "manuals/weaning.html", updated: "2026-12-19" },
