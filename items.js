@@ -3,7 +3,7 @@
 // file: このフォルダ内のファイル（.html / .pdf）、または https:// で始まるURL
 // id は一度決めたら変えないでください（お気に入りの記録に使います）。
 // ファイルを足す・直すたびに VERSION を変えると、オフライン用の保存も入れ替わります。
-self.VERSION = "2026-12-20-40";
+self.VERSION = "2026-12-20-42";
 self.ITEMS = [
   { id: "vent", type: "tool", cat: "呼吸", title: "人工呼吸器 初期設定ナビ",
     desc: "身長と性別から初期設定、血液ガスとSpO₂から次の調整案",
@@ -29,6 +29,9 @@ self.ITEMS = [
   { id: "crrt", type: "manual", cat: "腎", title: "CRRT 導入と設定",
     desc: "導入の基準、CHDの初期設定と調整、フサンの使い方",
     words: "CHD CHDF KRT RRT 持続透析 血液浄化 急性腎障害 AKI 高カリウム アシドーシス 溢水 ナファモスタット ACT 抗凝固 とうせき", file: "manuals/crrt.html", updated: "2026-12-19" },
+  { id: "icu-routine", type: "manual", cat: "全身管理", title: "ICUルーチンチェックリスト",
+    desc: "毎日の回診で、神経から離床・家族まで臓器別に漏れを確認",
+    words: "FAST HUG FASTHUG BID ABCDEF バンドル by system 回診 ラウンド 鎮痛 鎮静 せん妄 胸部X線 レントゲン チューブ 位置 カテーテル 抜去 排便 血糖 離床 口腔ケア 歯科 内服薬 常用薬 持参薬 輸液 利尿 かいしん", file: "manuals/icu-routine.html", updated: "2026-12-20" },
   { id: "vte", type: "manual", cat: "予防", title: "VTE予防",
     desc: "ヘパリン皮下注・IPC・離床の選び方と、毎日のチェックリスト",
     words: "DVT PE 深部静脈血栓症 肺血栓塞栓症 静脈血栓塞栓症 肺塞栓 ヘパリンカルシウム 間欠的空気圧迫 フットポンプ HIT 抗凝固 けっせんよぼう", file: "manuals/vte.html", updated: "2026-12-19" },
