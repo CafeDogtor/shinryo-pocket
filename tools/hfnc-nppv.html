@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HFNC・NPPV 導入と失敗の判断</title>
+<style>
+:root{color-scheme:light;--ink:#1a1a1a;--sub:#505654;--red:#b3150f;--no:#2b665d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+header{background:#b9ded4;padding:18px 16px}
+h1{margin:0;font-size:25px;line-height:1.3}
+header div,main{max-width:640px;margin:auto}
+main{padding:16px 16px 40px}
+h2{margin:0;font-size:20px}
+h3{margin:18px 0 8px;font-size:17px;padding:8px 12px;border-radius:8px;background:#b9ded4}
+p{margin:0}p+p{margin-top:6px}
+section{border:2px solid var(--ink);border-radius:12px;padding:14px 16px}
+.must{border-color:var(--red)}
+.must h2{font-size:18px;color:var(--red)}
+.must ul{margin:0;padding:0;list-style:none}
+.must li{font-size:20px;font-weight:700;line-height:1.4;padding:8px 0}
+.must li+li{border-top:1px solid #c9d3d0}
+.must small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center}
+.full{grid-column:1/-1}
+.n{width:40px;height:40px;border-radius:50%;background:var(--no);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700}
+.big{font-size:22px;font-weight:700;line-height:1.4}
+.r{color:var(--red)}
+.s{color:var(--sub);font-size:15px}
+.nw{white-space:nowrap}
+.ar{text-align:center;font-size:20px;line-height:1;padding:8px 0;color:var(--sub)}
+.mix{border:2px solid var(--ink);border-radius:8px;padding:10px 12px;margin-top:10px}
+.in{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;align-items:end}
+.in label,legend{font-weight:700;font-size:15px}
+.in span{display:flex;white-space:nowrap;align-items:center;gap:6px;font-weight:400;margin-top:4px}
+input[type=number]{font:inherit;font-size:20px;font-weight:700;width:100%;min-height:48px;padding:4px 10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+fieldset{border:0;margin:12px 0 0;padding:0}
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.rd label{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;line-height:1.3;cursor:pointer}
+.rd label:has(:checked){background:#b9ded4}
+input[type=radio],input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--no)}
+.res{margin-top:12px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#e3f2ed}
+.res b{display:block;font-size:21px;line-height:1.35}
+.res span{display:block;font-size:15px;margin-top:4px}
+.res.mid{background:#fbe384}.res.hi{background:#fff;border-color:var(--red)}
+.res.hi b,.res .w{color:var(--red)}.res .w{font-weight:700}
+.map{display:grid;gap:8px}
+.map div{display:grid;grid-template-columns:1fr 1fr;border-radius:8px;overflow:hidden;border:2px solid var(--c)}
+.map.w div{grid-template-columns:2fr 3fr}
+.map b{background:var(--c);padding:8px}.map div>span{padding:8px;font-weight:700}
+ul.l{margin:0;padding-left:1.3em}.l li{padding:3px 0}
+.ck{margin:10px 0 0;padding:0;list-style:none}.ck li+li{border-top:1px solid #c9d3d0}
+.ck label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;cursor:pointer}
+.ck small{display:block;font-size:15px;color:var(--sub)}
+button{font:inherit;font-weight:700;width:100%;min-height:44px;margin-top:16px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+.end{font-size:14px;color:var(--sub);margin-top:20px}.end+.end{margin-top:8px}
+.sv{display:block;width:100%;max-width:400px;margin:12px auto 0}
+.tb{width:100%;border-collapse:collapse}.tb th,.tb td{text-align:left;padding:8px 4px;border-bottom:1px solid #c9d3d0;vertical-align:top}
+.tb th{white-space:nowrap;padding-right:12px}.tb td{font-weight:700}.tb tr:last-child>*{border-bottom:0}.tb small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+.pt{overflow-wrap:normal}.pt th,.pt td{padding:6px 2px;font-size:14px;text-align:center;font-weight:400;white-space:nowrap}.pt th{font-weight:700}
+.t3{grid-template-columns:repeat(3,1fr);gap:6px}.t3 label{padding:6px 4px;gap:5px;justify-content:center;font-size:16px}
+.lk{display:block;margin-top:16px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#e3f2ed;color:var(--ink);font-weight:700;text-align:center}.lk small{display:block;font-size:14px;font-weight:400}
+details{margin-top:12px}summary{font-weight:700;cursor:pointer;min-height:44px;padding:8px 0}
+@media(max-width:374px){
+main{padding-left:10px;padding-right:10px}section{padding:12px 10px}
+.map b,.map div>span{padding:7px 6px;font-size:15px}.map.w div{grid-template-columns:1fr 1.35fr}
+.pt th,.pt td{font-size:12px;padding:6px 1px}
+.t3{gap:4px}.t3 label{font-size:14px;padding:6px 2px;gap:3px}.t3 input[type=radio]{width:18px;height:18px}
+.mix{padding:10px}.big{font-size:20px}
+}
+</style>
+</head>
+<body>
+<header><div><h1><span class="nw">HFNC・NPPV</span> <span class="nw">導入と失敗の判断</span></h1></div></header>
+<main>
+<form id="f" autocomplete="off">
+<section class="must"><h2>始める前に：挿管を優先する状態</h2><ul>
+<li>呼吸停止・心停止が切迫している</li>
+<li>気道閉塞、気道を守れない、痰を出せない</li>
+<li>ショックなど循環が不安定</li>
+<li><span class="nw">P/F ＜ 100</span> で全身状態も重い</li></ul>
+<p style="margin-top:8px"><b>高次施設に相談：<span class="nw r">P/F ＜ 150</span> なら開始と同時に</b></p></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">1</div><h2>どちらを使うか</h2><div class="full">
+<div class="map">
+<div style="--c:#c9dbf3"><b>COPD増悪<br><span class="nw">pH ＜ 7.35</span><br><span class="nw">PaCO₂ ＞ 45</span></b><span>NPPV</span></div>
+<div style="--c:#c9dbf3"><b>心原性肺水腫</b><span>NPPV（CPAP）</span></div>
+<div style="--c:#c9dbf3"><b>腹部・胸部の術後の呼吸不全</b><span>NPPV</span></div>
+<div style="--c:#b9ded4"><b>肺炎などの低酸素血症</b><span>HFNC</span></div>
+<div style="--c:#b9ded4"><b>痰詰まりによる低酸素血症</b><span>HFNC<br><span class="nw">＋ 排痰・吸引</span></span></div>
+<div style="--c:#fbe384"><b>抜管後の予防</b><span>低リスク：<br><span class="nw">通常の酸素</span><br><span class="nw">またはHFNC</span><br>高リスク：<br>NPPV</span></div></div>
+<ul class="l" style="margin-top:10px"><li class="r"><b>肺炎・ARDSで <span class="nw">P/F ＜ 150</span> のマスクNPPVは、失敗と死亡のリスクが高い</b></li>
+<li>喘息へのNPPVは根拠が乏しい</li></ul></div></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">2</div><h2>HFNCの設定</h2><div class="full">
+<h3 style="margin-top:0">開始</h3>
+<table class="tb"><tr><th>流量</th><td><span class="r nw">45 L/分</span><small>COPDは <b class="r nw">30 L/分</b> から</small></td></tr>
+<tr><th>FiO₂</th><td>0.5</td></tr>
+<tr><th>SpO₂目標</th><td><span class="nw">92〜98%</span><small>COPDは <b class="nw">88〜92%</b></small></td></tr></table>
+<h3>流量を上げる</h3>
+<p><b><span class="nw">1〜5分ごと</span>に<span class="nw">1段ずつ</span></b></p>
+<svg class="sv" viewBox="0 0 302 204" role="img" aria-label="45 L/分から開始し、1〜5分ごとに50、55、60 L/分へ上げる"><rect x="1" y="159" width="72" height="42" rx="8" fill="#b9ded4" stroke="#1a1a1a" stroke-width="2"/><text x="37" y="187" text-anchor="middle" fill="#b3150f"><tspan font-size="20" font-weight="700">45</tspan><tspan font-size="12"> L/分</tspan></text><path d="M37 157V128H67" fill="none" stroke="#2b665d" stroke-width="4"/><path d="M65 121l10 7l-10 7z" fill="#2b665d"/><text x="34" y="119" text-anchor="middle" font-size="13" font-weight="700">1〜5分</text><rect x="77" y="107" width="72" height="42" rx="8" fill="#e3f2ed" stroke="#1a1a1a" stroke-width="2"/><text x="113" y="135" text-anchor="middle" fill="#1a1a1a"><tspan font-size="20" font-weight="700">50</tspan><tspan font-size="12"> L/分</tspan></text><path d="M113 105V76H143" fill="none" stroke="#2b665d" stroke-width="4"/><path d="M141 69l10 7l-10 7z" fill="#2b665d"/><text x="110" y="67" text-anchor="middle" font-size="13" font-weight="700">1〜5分</text><rect x="153" y="55" width="72" height="42" rx="8" fill="#e3f2ed" stroke="#1a1a1a" stroke-width="2"/><text x="189" y="83" text-anchor="middle" fill="#1a1a1a"><tspan font-size="20" font-weight="700">55</tspan><tspan font-size="12"> L/分</tspan></text><path d="M189 53V24H219" fill="none" stroke="#2b665d" stroke-width="4"/><path d="M217 17l10 7l-10 7z" fill="#2b665d"/><text x="186" y="15" text-anchor="middle" font-size="13" font-weight="700">1〜5分</text><rect x="229" y="3" width="72" height="42" rx="8" fill="#e3f2ed" stroke="#1a1a1a" stroke-width="2"/><text x="265" y="31" text-anchor="middle" fill="#1a1a1a"><tspan font-size="20" font-weight="700">60</tspan><tspan font-size="12"> L/分</tspan></text><text x="80" y="186" font-size="14" font-weight="700" fill="#b3150f">← ここから開始</text></svg>
+<p style="margin-top:8px"><span class="nw">呼吸数 ＜ 25/分</span> で呼吸努力が減るまで、患者が耐えられる範囲で上げる。FiO₂はSpO₂目標に合わせる</p>
+<h3>離脱</h3>
+<p><b><span class="nw r">FiO₂ 0.3</span> で<span class="nw">5分以上</span>、SpO₂が目標内なら流量を下げる</b></p>
+<svg class="sv" viewBox="0 0 302 204" role="img" aria-label="60 L/分から50、40、30 L/分へ順に下げる"><rect x="1" y="3" width="72" height="42" rx="8" fill="#e3f2ed" stroke="#1a1a1a" stroke-width="2"/><text x="37" y="31" text-anchor="middle" fill="#1a1a1a"><tspan font-size="20" font-weight="700">60</tspan><tspan font-size="12"> L/分</tspan></text><path d="M37 47V76H67" fill="none" stroke="#2b665d" stroke-width="4"/><path d="M65 69l10 7l-10 7z" fill="#2b665d"/><rect x="77" y="55" width="72" height="42" rx="8" fill="#e3f2ed" stroke="#1a1a1a" stroke-width="2"/><text x="113" y="83" text-anchor="middle" fill="#1a1a1a"><tspan font-size="20" font-weight="700">50</tspan><tspan font-size="12"> L/分</tspan></text><path d="M113 99V128H143" fill="none" stroke="#2b665d" stroke-width="4"/><path d="M141 121l10 7l-10 7z" fill="#2b665d"/><rect x="153" y="107" width="72" height="42" rx="8" fill="#e3f2ed" stroke="#1a1a1a" stroke-width="2"/><text x="189" y="135" text-anchor="middle" fill="#1a1a1a"><tspan font-size="20" font-weight="700">40</tspan><tspan font-size="12"> L/分</tspan></text><path d="M189 151V180H219" fill="none" stroke="#2b665d" stroke-width="4"/><path d="M217 173l10 7l-10 7z" fill="#2b665d"/><rect x="229" y="159" width="72" height="42" rx="8" fill="#e3f2ed" stroke="#1a1a1a" stroke-width="2"/><text x="265" y="187" text-anchor="middle" fill="#1a1a1a"><tspan font-size="20" font-weight="700">30</tspan><tspan font-size="12"> L/分</tspan></text></svg>
+<p style="margin-top:8px"><span class="nw">30 L/分</span> で安定していれば、通常の酸素療法へ</p>
+</div></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">3</div><h2>NPPVの設定</h2><div class="full">
+<div class="mix" style="margin-top:0;background:#fbe384"><p class="big r">NPPVは忍容性が命</p>
+<p><b>最初は、数値を整えるより不快感を取ることを最優先にする</b></p>
+<ul class="l" style="margin-top:6px"><li><b>そばを離れない：</b>開始直後はベッドサイドで呼吸のリズムを一緒に作る</li>
+<li><b>声をかける：</b>「吸う時に機械が助けます。吐く時は楽にしてください」</li>
+<li><b>マスク：</b>まず手で軽く当て、慣れてから固定する。締めすぎない</li>
+<li><b>圧：</b>つらければいったん下げ、慣れてから上げる</li>
+<li><b>毎回聞く：</b>痛み、圧迫感、息の合わなさ、乾燥</li></ul></div>
+<h3>開始</h3>
+<table class="tb"><tr><th>S/T</th><td><span class="nw">IPAP <span class="r">10</span> /</span> <span class="nw">EPAP <span class="r">5</span> cmH₂O</span><small>バックアップ換気 <b class="nw">15回/分</b></small></td></tr>
+<tr><th>心不全</th><td><span class="nw">CPAP <span class="r">5</span> cmH₂O</span><small>PaCO₂も高ければS/T</small></td></tr>
+<tr><th>FiO₂</th><td>0.5</td></tr>
+<tr><th>SpO₂目標</th><td><span class="nw">92〜98%</span><small>COPDは <b class="nw">88〜92%</b></small></td></tr></table>
+<div class="mix"><p><b><span class="nw">IPAP ＝ EPAP（PEEP）＋ PS</span></b></p><p class="s"><span class="nw">IPAP 10 / EPAP 5</span> は <span class="nw">PEEP 5、PS 5</span> と同じ。機種の表示がどちらかを確認する</p></div>
+<h3>調整</h3>
+<div class="map w">
+<div style="--c:#c9dbf3"><b>呼吸数が多い、PaCO₂が高い</b><span>IPAPを上げる<br><span class="nw">PS 5〜15 の範囲</span><br><span class="nw r">IPAPは 20 未満</span></span></div>
+<div style="--c:#c9dbf3"><b>SpO₂が低い</b><span>FiO₂を上げる<br><span class="nw">EPAPを 5〜8</span> <span class="nw">で調整</span></span></div>
+<div style="--c:#fbe384"><b>換気量が多い</b><span>IPAPを下げる</span></div>
+<div style="--c:#fbe384"><b>リークが多い、つらい</b><span>マスクのサイズ・種類・当て方を見直す</span></div></div>
+<p class="s" style="margin-top:8px">EPAPだけ上げるとPSが減る。PSを保つならIPAPも同じだけ上げる</p>
+<p style="margin-top:10px"><b>目標：<span class="nw">呼吸数 ＜ 25/分</span>、<span class="nw">一回換気量 6〜8 mL/kg</span></b><span class="nw">（予測体重）</span></p>
+<div class="mix" style="border-color:var(--red)"><p class="r"><b><span class="nw">IPAP 20 cmH₂O以上</span>は胃に空気が入りやすい</b></p><p>下部食道括約筋（LES）の圧を超えると胃が膨らみ、嘔吐・誤嚥につながる</p><p><b>IPAPは<span class="nw">20 cmH₂O未満</span>を目安に、必要最小限にする。腹部膨満・嘔気が出たら下げる</b></p></div>
+<p style="margin-top:10px">鼻根部の皮膚障害にも注意</p>
+<div class="mix" style="border-color:var(--red)"><p class="r"><b>痰が多い患者のNPPVに注意</b></p>
+<p>マスクで痰を出しにくくなる。咳が弱い、痰が多い患者は失敗しやすい</p>
+<ul class="l" style="margin-top:6px"><li><b>始める前：</b>咳で痰を出せるか確認する。出せなければ挿管を検討</li>
+<li><b>使用中：</b>加温加湿し、マスクを外して痰を出す時間をつくる</li>
+<li><b>急なSpO₂低下・換気量低下：</b>痰詰まりを疑い、マスクを外して吸引。改善しなければ挿管と高次施設への相談</li></ul></div>
+</div></section>
+<div class="ar" aria-hidden="true">▼</div>
+
+<section class="step"><div class="n">4</div><h2>失敗の判断</h2><div class="full">
+<p class="big r">1〜2時間で改善がなければ<br>高次施設に相談、挿管を検討</p>
+<p style="margin-top:8px"><b>時間を待たず、点数にかかわらず動く</b></p>
+<ul class="l"><li>意識が悪くなる</li><li>呼吸努力が強い、呼吸数が下がらない</li><li>酸素化が悪くなる、PaCO₂が上がる</li><li>痰を出せない、マスクが合わない</li><li>NPPVで一回換気量が <span class="nw">9 mL/kg</span> を超える</li></ul>
+<h3>HFNC：ROX index</h3>
+<p class="s">肺炎の低酸素血症で検証された指標。<span class="nw">SpO₂ ÷ FiO₂ ÷ 呼吸数</span></p>
+<fieldset><legend>開始からの時間</legend><div class="rd t3">
+<label><input type="radio" name="t" value="2" checked><span class="nw">2時間</span></label><label><input type="radio" name="t" value="6"><span class="nw">6時間</span></label><label><input type="radio" name="t" value="12"><span class="nw">12時間</span></label></div></fieldset>
+<div class="in"><label>SpO₂<span><input type="number" id="rs" inputmode="numeric" step="any" min="50" max="100">%</span></label>
+<label>FiO₂<span><input type="number" id="rf" inputmode="decimal" step="any" min="0.21" max="1" placeholder="0.5"></span></label>
+<label>呼吸数<span><input type="number" id="rr" inputmode="numeric" step="1" min="5" max="80">/分</span></label></div>
+<div class="res" id="rx" role="status"></div>
+<div class="map" style="margin-top:12px">
+<div style="--c:#b9ded4"><b>4.88以上</b><span>挿管リスクは低め</span></div>
+<div style="--c:#fbe384"><b>その間</b><span>判断保留。再評価</span></div>
+<div style="--c:#f3b9b5"><b><span class="nw">2時間 ＜ 2.85</span><br><span class="nw">6時間 ＜ 3.47</span><br><span class="nw">12時間 ＜ 3.85</span></b><span class="r">失敗の可能性が高い</span></div></div>
+<h3>NPPV：HACOR score</h3>
+<p class="s">開始 <span class="nw">1〜2時間後</span> に使う。低酸素血症の患者用</p>
+<fieldset><legend>主な病態</legend><div class="rd">
+<label><input type="radio" name="dz" value="h" checked>低酸素血症</label><label><input type="radio" name="dz" value="c">COPD増悪</label></div></fieldset>
+<div id="hi"><div class="in"><label>心拍数<span><input type="number" id="hh" inputmode="numeric" step="1" min="20" max="250">/分</span></label>
+<label>呼吸数<span><input type="number" id="hr" inputmode="numeric" step="1" min="5" max="80">/分</span></label>
+<label>pH<span><input type="number" id="hp" inputmode="decimal" step="any" min="6.5" max="7.8"></span></label>
+<label>GCS<span><input type="number" id="hg" inputmode="numeric" step="1" min="3" max="15">点</span></label>
+<label>PaO₂<span><input type="number" id="ho" inputmode="decimal" step="any" min="20" max="600">mmHg</span></label>
+<label>FiO₂<span><input type="number" id="hf" inputmode="decimal" step="any" min="0.21" max="1" placeholder="0.5"></span></label></div></div>
+<div class="res" id="hx" role="status"></div>
+<details><summary>HACORの点数表</summary><table class="tb pt"><tr><th>点</th><th>心拍</th><th>pH</th><th>GCS</th><th>P/F</th><th>呼吸数</th></tr>
+<tr><th>0</th><td>≦120</td><td>≧7.35</td><td>15</td><td>≧201</td><td>≦30</td></tr>
+<tr><th>1</th><td>≧121</td><td></td><td></td><td></td><td>31–35</td></tr>
+<tr><th>2</th><td></td><td>7.30–7.34</td><td>13–14</td><td>176–200</td><td>36–40</td></tr>
+<tr><th>3</th><td></td><td>7.25–7.29</td><td></td><td>151–175</td><td>41–45</td></tr>
+<tr><th>4</th><td></td><td>＜7.25</td><td></td><td>126–150</td><td>≧46</td></tr>
+<tr><th>5</th><td></td><td></td><td>11–12</td><td>101–125</td><td></td></tr>
+<tr><th>6</th><td></td><td></td><td></td><td>≦100</td><td></td></tr>
+<tr><th>10</th><td></td><td></td><td>≦10</td><td></td><td></td></tr></table></details>
+</div></section>
+<button type="reset">入力をすべて消す</button>
+</form>
+<a class="lk" href="https://note.com/cafe_dogtor/n/nf042b9349e4f" target="_blank" rel="noopener">くわしい解説をnoteで読む<small>High-flow nasal cannula・NPPVまとめ</small></a>
+<p class="s" style="margin-top:6px;text-align:center">noteとは開始設定が一部異なります</p>
+<p class="end">開始設定、離脱の手順、相談の時点には、このページ独自の目安を含みます。</p>
+<p class="end">医療従事者向けの参考情報です。患者の状態と各施設の基準を優先してください。</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),f=$("f");
+// 数字と単位が改行で分かれないようにする
+const nb=s=>s.replace(/(\d) (?=[a-zA-Z])/g,"$1\u00a0").replace(/(?<=[a-z\d位])\/(?=[a-z\d])/gi,"\u2060/\u2060");
+// 空欄は null、範囲外は NaN
+const val=i=>{const e=$(i);if(e.validity.badInput)return NaN;if(e.value==="")return null;const v=+e.value;return v>=+e.min&&v<=+e.max?v:NaN};
+function put(id,cls,t,...s){
+  const e=$(id);e.className="res "+cls;e.replaceChildren();
+  const b=document.createElement("b");b.textContent=nb(t);e.append(b);
+  for(const x of s.filter(Boolean)){const p=document.createElement("span");const w=x[0]==="!";if(w)p.className="w";p.textContent=nb(w?x.slice(1):x);e.append(p)}
+}
+const bad=Number.isNaN,FI="FiO₂は0.5のように小数で入力（0.21〜1.0）";
+function show(){rox();hacor()}
+function rox(){
+  const s=val("rs"),o=val("rf"),r=val("rr"),t=f.elements.t.value,lo={2:2.85,6:3.47,12:3.85}[t];
+  if(bad(o))return put("rx","mid","FiO₂の値を確認",FI);
+  if([s,r].some(bad))return put("rx","mid","入力値を確認");
+  if([s,o,r].includes(null))return put("rx","","SpO₂・FiO₂・呼吸数を入力");
+  const x=Math.round(s/o/r*100)/100,h=`ROX ${x.toFixed(2)}：`;
+  if(x>=4.88)put("rx","",h+"挿管リスクは低め","呼吸努力や意識が悪ければ、値にかかわらず相談");
+  else if(x<lo)put("rx","hi",h+"失敗の可能性が高い",`${t}時間で${lo}未満`,"!高次施設に相談し、挿管を検討");
+  else put("rx","mid",h+"判断保留","流量・FiO₂を見直して再評価","!1〜2時間で改善がなければ、高次施設に相談し挿管を検討");
+}
+function hacor(){
+  const c=f.elements.dz.value==="c";$("hi").hidden=c;
+  if(c)return put("hx","mid","この点数表は使わない","COPD用のHACORは配点が違う","1〜2時間後のpHと呼吸数の改善で判断する","!どちらも改善しなければ、高次施設に相談し挿管を検討");
+  const [h,r,p,g,o,i]=["hh","hr","hp","hg","ho","hf"].map(val);
+  if(bad(i))return put("hx","mid","FiO₂の値を確認",FI);
+  if([h,r,p,g,o].some(bad))return put("hx","mid","入力値を確認");
+  if([h,r,p,g,o,i].includes(null))return put("hx","","6項目をすべて入力");
+  const q=Math.round(o/i),a=[h>=121?1:0,p>=7.35?0:p>=7.3?2:p>=7.25?3:4,g>=15?0:g>=13?2:g>=11?5:10,
+    q>=201?0:q>=176?2:q>=151?3:q>=126?4:q>=101?5:6,r<=30?0:r<=35?1:r<=40?2:r<=45?3:4],n=a.reduce((x,y)=>x+y);
+  const d=`心拍 ${a[0]}、pH ${a[1]}、GCS ${a[2]}、P/F ${q} で ${a[3]}、呼吸数 ${a[4]}`;
+  if(n>5)put("hx","hi",`HACOR ${n}点：失敗の高リスク`,d,"!高次施設に相談し、挿管を検討");
+  else put("hx","",`HACOR ${n}点：失敗リスクは低め`,d,"呼吸努力や意識が悪ければ、点数にかかわらず相談");
+}
+f.addEventListener("input",show);
+f.addEventListener("submit",e=>e.preventDefault());
+f.addEventListener("reset",()=>setTimeout(show));
+show();
+</script>
+</body></html>

@@ -3,11 +3,14 @@
 // file: このフォルダ内のファイル（.html / .pdf）、または https:// で始まるURL
 // id は一度決めたら変えないでください（お気に入りの記録に使います）。
 // ファイルを足す・直すたびに VERSION を変えると、オフライン用の保存も入れ替わります。
-self.VERSION = "2026-12-20-42";
+self.VERSION = "2026-12-24-50";
 self.ITEMS = [
   { id: "vent", type: "tool", cat: "呼吸", title: "人工呼吸器 初期設定ナビ",
     desc: "身長と性別から初期設定、血液ガスとSpO₂から次の調整案",
     words: "ventilator ベンチレーター 一回換気量 PEEP FiO2 VC 血ガス こきゅうき", file: "tools/vent.html", updated: "2026-12-19" },
+  { id: "hfnc-nppv", type: "tool", cat: "呼吸", title: "HFNC・NPPV 導入と失敗の判断",
+    desc: "使い分け、初期設定と調整、ROX index・HACOR scoreの計算",
+    words: "痰 喀痰 痰詰まり 無気肺 HFNO NIV CPAP BiPAP ハイフロー ネーザルハイフロー 高流量 非侵襲的陽圧換気 マスク換気 ROX HACOR IPAP EPAP COPD 心不全 肺水腫 肺炎 酸素療法 呼吸不全 こきゅうふぜん", file: "tools/hfnc-nppv.html", updated: "2026-12-24" },
   { id: "enteral", type: "tool", cat: "栄養", title: "経腸栄養サポート",
     desc: "目標カロリー・タンパクと、Day別の投与スケジュール",
     words: "経管栄養 カロリー 蛋白 EN nutrition けいちょうえいよう", file: "tools/enteral.html", updated: "2026-12-19" },
@@ -22,7 +25,7 @@ self.ITEMS = [
     words: "intubation RSI DSI 胃エコー 気道確保 困難気道 LEMON MOANS HOP 喉頭鏡 ケタミン ケタラール フェンタニル プロポフォール ミダゾラム ロクロニウム エスラックス 筋弛緩 意識下挿管 リドカイン キシロカイン スガマデクス ブリディオン MACOCHA BURP 輪状甲状間膜切開 食道挿管 カプノ そうかん", file: "manuals/intubation.html", updated: "2026-12-20" },
   { id: "weaning", type: "manual", cat: "呼吸", title: "人工呼吸器 離脱と抜管",
     desc: "SAT・SBT・カフリークテスト、抜管前チェック、抜管後の酸素療法",
-    words: "ventilator weaning extubation ウィーニング SAT SBT CLT 自発覚醒 自発呼吸 喉頭浮腫 HFNC NIV NPPV WEANS NOW りだつ ばっかん", file: "manuals/weaning.html", updated: "2026-12-19" },
+    words: "ventilator weaning extubation ウィーニング SAT SBT CLT 自発覚醒 自発呼吸 喉頭浮腫 HFNC NIV NPPV WEANS NOW りだつ ばっかん", file: "manuals/weaning.html", updated: "2026-12-24" },
   { id: "septic-shock", type: "manual", cat: "循環", title: "敗血症性ショック 初期対応フロー",
     desc: "培養とソースコントロール、輸液、ノルアドレナリンの調整、相談基準",
     words: "sepsis septic shock 敗血症 はいけつしょう 昇圧薬 NAD MAP 乳酸 感染", file: "manuals/septic-shock.html", updated: "2026-12-19" },
